@@ -1,0 +1,427 @@
+<div class="p-4 md:p-8 flex flex-col gap-6 bg-[#f9fafb] min-h-full">
+
+  <!-- Header -->
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <h1 class="text-[#101828] text-[30px] font-bold">Reportes de Cobranzas</h1>
+      <p class="text-[#4a5565] text-[14px] mt-0.5">Estado de pago de todos los servicios: pagos anticipados, por cobrar y devoluciones</p>
+    </div>
+    <button type="button" (click)="onExportarExcel()" [disabled]="exportando()"
+      class="flex items-center gap-2 bg-brand text-white text-[14px] font-semibold rounded-[10px] px-4 h-10 hover:bg-brand-hover transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+      @if (exportando()) {
+        <div class="size-4 rounded-full border-2 border-white border-t-transparent animate-spin"></div>
+      } @else {
+        <lucide-angular [img]="DownloadIcon" class="size-4" color="white" [strokeWidth]="1.5" />
+      }
+      {{ exportando() ? 'Exportando...' : 'Exportar Excel' }}
+    </button>
+  </div>
+
+  <!-- KPI Stats -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="bg-white border border-[#e5e7eb] rounded-[14px] px-5 py-4 shadow-sm flex items-center justify-between">
+      <div>
+        <p class="text-[#6a7282] text-[12px]">Total Servicios</p>
+        <p class="text-[#101828] text-[28px] font-bold">{{ totalRegistros() }}</p>
+      </div>
+      <lucide-angular [img]="FileTextIcon" class="size-8" color="#d1d5dc" [strokeWidth]="1" />
+    </div>
+    <div class="bg-white border border-[#e5e7eb] rounded-[14px] px-5 py-4 shadow-sm flex items-center justify-between">
+      <div>
+        <p class="text-[#6a7282] text-[12px]">Finalizados</p>
+        <p class="text-[#008236] text-[28px] font-bold">{{ finalizados() }}</p>
+      </div>
+      <lucide-angular [img]="CheckCircleIcon" class="size-8" color="#d1d5dc" [strokeWidth]="1" />
+    </div>
+    <div class="bg-white border border-[#e5e7eb] rounded-[14px] px-5 py-4 shadow-sm flex items-center justify-between">
+      <div>
+        <p class="text-[#6a7282] text-[12px]">Cancelados</p>
+        <p class="text-[#e7000b] text-[28px] font-bold">{{ cancelados() }}</p>
+      </div>
+      <lucide-angular [img]="XCircleIcon" class="size-8" color="#d1d5dc" [strokeWidth]="1" />
+    </div>
+    <div class="bg-white border border-[#e5e7eb] rounded-[14px] px-5 py-4 shadow-sm flex items-center justify-between">
+      <div>
+        <p class="text-[#6a7282] text-[12px]">Monto Total</p>
+        <p class="text-brand text-[22px] font-bold">{{ montoTotal() | moneda }}</p>
+      </div>
+      <lucide-angular [img]="DollarSignIcon" class="size-8" color="#d1d5dc" [strokeWidth]="1" />
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="bg-white border border-[#e5e7eb] rounded-[14px] shadow-sm p-5 flex flex-col gap-4">
+
+    <!-- Fila 1: ID + código | cliente -->
+    <div class="grid grid-cols-2 gap-4">
+      <!-- Izquierda: ID + código -->
+      <div>
+        <label class="text-[#364153] text-[12px] font-semibold mb-1.5 block">ID de {{ 'servicio' | term:'lower' }} y {{ 'codigoUnidad' | term:'lower' }}</label>
+        <div class="flex gap-2">
+          <div class="relative w-28 shrink-0">
+            <lucide-angular [img]="HashIcon" class="size-4 absolute left-3 top-1/2 -translate-y-1/2" color="#9ca3af" [strokeWidth]="1.5" />
+            <input type="text" inputmode="numeric" [ngModel]="filtroId()" (ngModelChange)="onIdChange($event)" name="filtroId"
+              placeholder="ID"
+              class="w-full border border-[#d1d5dc] rounded-[10px] pl-9 pr-2 py-2.5 text-[14px] text-[#101828] focus:outline-none focus:border-brand" />
+          </div>
+          <div class="relative flex-1">
+            <lucide-angular [img]="TruckIcon" class="size-4 absolute left-3 top-1/2 -translate-y-1/2" color="#9ca3af" [strokeWidth]="1.5" />
+            <input type="text" [ngModel]="filtroCodigo()" (ngModelChange)="onCodigoChange($event)" name="filtroCodigo"
+              placeholder="Ej: ABC-123"
+              class="w-full border border-[#d1d5dc] rounded-[10px] pl-9 pr-3 py-2.5 text-[14px] text-[#101828] focus:outline-none focus:border-brand" />
+          </div>
+        </div>
+      </div>
+      <!-- Derecha: Empresa -->
+      <div>
+        <label class="text-[#364153] text-[12px] font-semibold mb-1.5 block">{{ 'cliente' | term }}</label>
+        <div class="relative">
+          <lucide-angular [img]="Building2Icon" class="size-4 absolute left-3 top-1/2 -translate-y-1/2" color="#9ca3af" [strokeWidth]="1.5" />
+          <input type="text" [ngModel]="filtroEmpresa()" (ngModelChange)="onEmpresaChange($event)" name="filtroEmpresa"
+            placeholder="Buscar por empresa..."
+            class="w-full border border-[#d1d5dc] rounded-[10px] pl-9 pr-3 py-2.5 text-[14px] text-[#101828] focus:outline-none focus:border-brand" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Fila 2: Desde | Hasta -->
+    <div class="grid grid-cols-2 gap-4">
+      <div>
+        <label class="text-[#364153] text-[12px] font-semibold mb-1.5 block">Rango de Fechas — Desde</label>
+        <div class="relative">
+          <lucide-angular [img]="CalendarIcon" class="size-4 absolute left-3 top-1/2 -translate-y-1/2" color="#9ca3af" [strokeWidth]="1.5" />
+          <input type="date" [ngModel]="fechaDesde()" (ngModelChange)="setFechaDesde($event)" name="fechaDesde"
+            class="w-full border border-[#d1d5dc] rounded-[10px] pl-9 pr-3 py-2.5 text-[14px] text-[#101828] focus:outline-none focus:border-brand" />
+        </div>
+      </div>
+      <div>
+        <label class="text-[#364153] text-[12px] font-semibold mb-1.5 block">Hasta</label>
+        <div class="relative">
+          <lucide-angular [img]="CalendarIcon" class="size-4 absolute left-3 top-1/2 -translate-y-1/2" color="#9ca3af" [strokeWidth]="1.5" />
+          <input type="date" [ngModel]="fechaHasta()" (ngModelChange)="setFechaHasta($event)" name="fechaHasta"
+            class="w-full border border-[#d1d5dc] rounded-[10px] pl-9 pr-3 py-2.5 text-[14px] text-[#101828] focus:outline-none focus:border-brand" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Fila 3: Estado Operativo | Estado Administrativo -->
+    <div class="grid grid-cols-2 gap-4">
+      <div>
+        <label class="text-[#364153] text-[12px] font-semibold mb-1.5 block">Estado Operativo</label>
+        <div class="flex items-center gap-1 bg-[#f9fafb] border border-[#e5e7eb] rounded-[10px] p-1">
+          @for (f of filtrosOperativos; track f) {
+            <button type="button" (click)="setFiltroOp(f)"
+              class="flex-1 h-8 px-1 rounded-[8px] text-[12px] font-semibold whitespace-nowrap transition-colors cursor-pointer"
+              [class.bg-brand]="filtroOp() === f"
+              [class.text-white]="filtroOp() === f"
+              [class.text-[#6a7282]]="filtroOp() !== f">
+              {{ etiquetasOperativas[f] }}
+            </button>
+          }
+        </div>
+      </div>
+      <div>
+        <label class="text-[#364153] text-[12px] font-semibold mb-1.5 block">Estado de pago</label>
+        <div class="flex items-center gap-1 bg-[#f9fafb] border border-[#e5e7eb] rounded-[10px] p-1">
+          @for (f of filtrosAdmin; track f) {
+            <button type="button" (click)="setFiltroAdm(f)"
+              class="flex-1 h-8 rounded-[8px] text-[13px] font-semibold transition-colors cursor-pointer"
+              [class.bg-brand]="filtroAdm() === f"
+              [class.text-white]="filtroAdm() === f"
+              [class.text-[#6a7282]]="filtroAdm() !== f">
+              {{ f === 'Todos' ? 'Todos' : f === 'PENDIENTE' ? 'No pagado' : 'Pagado' }}
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Fila 4: contador + acciones -->
+    <div class="flex items-center justify-between pt-1 border-t border-[#f3f4f6]">
+      <p class="text-brand text-[13px] font-medium">
+        Mostrando <strong>{{ rangoMostrado() }}</strong> de {{ totalRegistros() }} servicio(s)
+      </p>
+      <div class="flex items-center gap-2">
+        @if (hasFiltros) {
+          <button type="button" (click)="limpiarFiltros()"
+            class="flex items-center gap-1.5 px-3 py-2 text-[13px] font-medium text-[#e7000b] border border-[#fecaca] bg-[#fff5f5] rounded-[10px] hover:bg-[#fef2f2] transition-colors cursor-pointer">
+            <lucide-angular [img]="XIcon" class="size-3.5" color="#e7000b" [strokeWidth]="2" />
+            Limpiar Filtros
+          </button>
+        }
+        <button type="button" (click)="cargarReportes()"
+          class="h-9 px-4 rounded-[10px] bg-brand text-white text-[13px] font-semibold flex items-center gap-2 hover:bg-brand-hover transition-colors cursor-pointer">
+          <lucide-angular [img]="RefreshCwIcon" class="size-4" color="white" [strokeWidth]="1.5" />
+          Actualizar
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Estados summary bar -->
+  <div class="bg-brand-50 border border-brand-200 rounded-[12px] px-5 py-3 flex flex-wrap items-center gap-4">
+    <span class="text-brand-800 text-[13px] font-semibold">Estado de pago:</span>
+    <div class="flex items-center gap-1.5">
+      <span class="size-2 rounded-full bg-[#e17100] inline-block"></span>
+      <span class="text-brand-800 text-[13px]"><strong>{{ pendientes() }}</strong> No pagado(s)</span>
+    </div>
+    <div class="flex items-center gap-1.5">
+      <span class="size-2 rounded-full bg-[#008236] inline-block"></span>
+      <span class="text-brand-800 text-[13px]"><strong>{{ pagados() }}</strong> Pagado(s)</span>
+    </div>
+    <div class="flex flex-wrap items-center gap-2 ml-auto">
+      <span class="inline-flex items-center gap-1.5 rounded-full border px-3 h-7 text-[12px]"
+        [class]="devolucionesPendientes() > 0
+          ? 'bg-[#fffbeb] border-[#fcd34d] text-[#b45309] font-semibold'
+          : 'bg-white border-[#e5e7eb] text-[#6a7282]'">
+        <lucide-angular [img]="RotateCcwIcon" class="size-3.5" color="currentColor" [strokeWidth]="2" />
+        Devoluciones por resolver: <strong>{{ devolucionesPendientes() }}</strong>
+      </span>
+      <button type="button" (click)="toggleFiltroDevolucion()" [attr.aria-pressed]="filtroDevolucion()"
+        class="inline-flex items-center gap-1.5 rounded-full border px-3 h-7 text-[12px] font-semibold transition-colors cursor-pointer"
+        [class]="filtroDevolucion()
+          ? 'bg-[#b45309] border-[#b45309] text-white'
+          : 'bg-white border-[#fcd34d] text-[#b45309] hover:bg-[#fffbeb]'">
+        @if (filtroDevolucion()) {
+          <lucide-angular [img]="XIcon" class="size-3.5" color="currentColor" [strokeWidth]="2" />
+        }
+        Devoluciones solicitadas
+      </button>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="bg-white border border-[#e5e7eb] rounded-[14px] shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+    <div class="grid grid-cols-[0.6fr_1fr_1.4fr_1.2fr_0.9fr_0.9fr_1fr] gap-3 bg-[#f9fafb] border-b border-[#e5e7eb] px-5 py-2.5 min-w-[750px]">
+      @for (col of ['ID', 'FECHA / HORA', ('cliente' | term:'upper'), 'RECURSO / ' + ('unidad' | term:'upper'), 'MONTO', 'EST. OPERATIVO', 'ESTADO DE PAGO']; track col) {
+        <span class="text-[#374151] text-[11px] font-bold uppercase tracking-wider">{{ col }}</span>
+      }
+    </div>
+
+    @if (cargando()) {
+      <div class="py-12 flex flex-col items-center gap-2 text-[#9ca3af]">
+        <div class="size-8 rounded-full border-2 border-brand border-t-transparent animate-spin"></div>
+        <p class="text-[14px]">Cargando reportes...</p>
+      </div>
+    } @else if (servicios().length === 0) {
+      <div class="py-12 flex flex-col items-center gap-2 text-[#9ca3af]">
+        <lucide-angular [img]="FileBarChart2Icon" class="size-8" color="#d1d5dc" [strokeWidth]="1" />
+        <p class="text-[14px]">No hay servicios con los filtros aplicados</p>
+      </div>
+    }
+
+    @for (s of servicios(); track s.id) {
+      <div class="grid grid-cols-[0.6fr_1fr_1.4fr_1.2fr_0.9fr_0.9fr_1fr] gap-3 items-center px-5 py-4 border-b border-[#f3f4f6] last:border-0 hover:bg-[#fafafa] transition-colors min-w-[750px]">
+        <!-- ID -->
+        <p class="text-[#101828] text-[13px] font-bold font-mono">#{{ s.id }}</p>
+        <!-- Fecha -->
+        <p class="text-[#4a5565] text-[12px]">{{ s.fechaCompleta }}</p>
+        <!-- Cliente -->
+        <div class="flex items-center gap-2">
+          <lucide-angular [img]="Building2Icon" class="size-4 flex-shrink-0" color="var(--brand-primary)" [strokeWidth]="1.5" />
+          <p class="text-[#101828] text-[13px] font-medium truncate">{{ s.cliente }}</p>
+        </div>
+        <!-- Unidad -->
+        <div class="flex items-center gap-2">
+          <lucide-angular [img]="TruckIcon" class="size-4 flex-shrink-0" color="#0e7490" [strokeWidth]="1.5" />
+          <p class="text-[#4a5565] text-[13px]">{{ s.unidadDetalle }}</p>
+        </div>
+        <!-- Monto -->
+        <p class="text-[#101828] text-[13px] font-semibold">{{ s.costo | moneda }}</p>
+        <!-- Estado Operativo -->
+        <div class="flex items-center gap-1.5">
+          <span class="inline-flex items-center gap-1 border rounded-full px-2.5 py-0.5 text-[11px] font-semibold w-fit"
+            [class]="estadoOperClass(s.estado)">
+            @if (s.estado === 'Finalizado') {
+              <lucide-angular [img]="CheckCircleIcon" class="size-3" [strokeWidth]="2" />
+            } @else if (s.estado === 'Cancelado') {
+              <lucide-angular [img]="XCircleIcon" class="size-3" [strokeWidth]="2" />
+            } @else {
+              <lucide-angular [img]="ClockIcon" class="size-3" [strokeWidth]="2" />
+            }
+            {{ s.estado }}
+          </span>
+          @if (s.estado === 'Cancelado') {
+            <button type="button" (click)="abrirRevisionCancelacion(s)"
+              class="size-5 flex items-center justify-center rounded-md hover:bg-[#fef2f2] transition-colors cursor-pointer"
+              title="Ver detalle de cancelación">
+              <lucide-angular [img]="EyeIcon" class="size-3.5" color="#c10007" [strokeWidth]="1.5" />
+            </button>
+          }
+        </div>
+        <!-- Estado Admin -->
+        @if (s.estadoDevolucion === 'SOLICITADA') {
+          <!-- Devolución solicitada por el cliente: pendiente de resolver -->
+          <div class="flex flex-col gap-1 min-w-0">
+            <span class="inline-flex items-center gap-1 border rounded-full px-2.5 py-0.5 text-[11px] font-semibold w-fit bg-[#fffbeb] text-[#b45309] border-[#fcd34d]">
+              <lucide-angular [img]="RotateCcwIcon" class="size-3" [strokeWidth]="2" />
+              Devolución solicitada
+            </span>
+            @if (s.motivoDevolucion) {
+              <span class="text-[#6a7282] text-[11px] leading-tight truncate" [title]="s.motivoDevolucion">{{ s.motivoDevolucion }}</span>
+            }
+            @if (s.fechaSolicitudDevolucion) {
+              <span class="text-[#9ca3af] text-[11px] leading-tight">{{ s.fechaSolicitudDevolucion }}</span>
+            }
+            <div class="flex items-center gap-1.5">
+              <button type="button" (click)="abrirResolverDevolucion(s, true)"
+                class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-[#008236] hover:bg-[#006b2c] text-white transition-colors cursor-pointer">
+                Aprobar
+              </button>
+              <button type="button" (click)="abrirResolverDevolucion(s, false)"
+                class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold border border-[#fca5a5] text-[#c10007] bg-white hover:bg-[#fef2f2] transition-colors cursor-pointer">
+                Rechazar
+              </button>
+            </div>
+          </div>
+        } @else if (s.estadoDevolucion === 'APROBADA') {
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <span class="inline-flex items-center gap-1 border rounded-full px-2.5 py-0.5 text-[11px] font-semibold w-fit bg-[#f1f5f9] text-[#475569] border-[#cbd5e1]">
+              <lucide-angular [img]="RotateCcwIcon" class="size-3" [strokeWidth]="2" />
+              Devuelto
+            </span>
+            @if (detalleDevuelto(s)) {
+              <span class="text-[#6a7282] text-[11px] leading-tight truncate" [title]="detalleDevuelto(s)">{{ detalleDevuelto(s) }}</span>
+            }
+          </div>
+        } @else if (s.estado === 'Cancelado' && s.estadoAdministrativo === 'Pagado') {
+          <!-- Pagado por adelantado y luego cancelado: pendiente de devolución -->
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <span class="inline-flex items-center gap-1 border rounded-full px-2.5 py-0.5 text-[11px] font-semibold w-fit bg-[#fffbeb] text-[#b45309] border-[#fcd34d]">
+              Pagado · devolver
+            </span>
+            @if (detallePago(s)) {
+              <span class="text-[#6a7282] text-[11px] leading-tight" [title]="s.pagoRegistradoPor ?? ''">{{ detallePago(s) }}</span>
+            }
+            @if (s.estadoDevolucion === 'RECHAZADA') {
+              <span class="text-[#c10007] text-[11px] leading-tight truncate" [title]="s.observacionDevolucion ?? ''">Devolución rechazada</span>
+            }
+            <button type="button" (click)="servicioNoPagado.set(s)"
+              class="text-[#6a7282] text-[11px] underline underline-offset-2 hover:text-[#b45309] w-fit cursor-pointer">
+              Marcar devuelto (no pagado)
+            </button>
+          </div>
+        } @else if (s.estado === 'Cancelado') {
+          <span class="text-[#9ca3af] text-[12px]">N/A</span>
+        } @else if (s.estadoAdministrativo === 'Pagado') {
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <span class="inline-flex items-center gap-1 border rounded-full px-2.5 py-0.5 text-[11px] font-semibold w-fit"
+              [class]="estadoAdminClass(s.estadoAdministrativo)">
+              <lucide-angular [img]="CheckCircleIcon" class="size-3" [strokeWidth]="2" />
+              Pagado
+            </span>
+            @if (detallePago(s)) {
+              <span class="text-[#6a7282] text-[11px] leading-tight" [title]="s.pagoRegistradoPor ?? ''">{{ detallePago(s) }}</span>
+            }
+            @if (s.estadoDevolucion === 'RECHAZADA') {
+              <span class="text-[#c10007] text-[11px] leading-tight truncate" [title]="s.observacionDevolucion ?? ''">Devolución rechazada</span>
+            }
+            <button type="button" (click)="servicioNoPagado.set(s)"
+              class="text-[#6a7282] text-[11px] underline underline-offset-2 hover:text-[#b45309] w-fit cursor-pointer">
+              Marcar no pagado
+            </button>
+          </div>
+        } @else {
+          <div class="flex flex-col gap-1">
+            <span class="inline-flex items-center gap-1 border rounded-full px-2.5 py-0.5 text-[11px] font-semibold w-fit"
+              [class]="estadoAdminClass(s.estadoAdministrativo)">
+              No pagado
+            </span>
+            <button type="button" (click)="servicioPago.set(s)"
+              class="inline-flex items-center gap-1 bg-brand hover:bg-brand-hover text-on-brand rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors cursor-pointer w-fit">
+              Marcar pagado
+            </button>
+          </div>
+        }
+      </div>
+    }
+    </div>
+
+    <!-- Paginación -->
+    @if (totalPaginas() > 1) {
+      <div class="flex items-center justify-between px-5 py-4 border-t border-[#e5e7eb]">
+        <span class="text-[#6a7282] text-[13px]">
+          Mostrando {{ rangoMostrado() }} de {{ totalRegistros() }} servicios
+        </span>
+        <div class="flex items-center gap-1">
+          <button type="button" (click)="cambiarPagina(paginaActual() - 1)"
+            [disabled]="paginaActual() === 1"
+            class="size-8 flex items-center justify-center rounded-[8px] border border-[#e5e7eb] disabled:opacity-40 hover:bg-[#f3f4f6] transition-colors cursor-pointer">
+            <lucide-angular [img]="ChevronLeftIcon" class="size-4" color="#364153" [strokeWidth]="1.5" />
+          </button>
+          @for (p of paginas(); track p) {
+            <button type="button" (click)="cambiarPagina(p)"
+              class="size-8 flex items-center justify-center rounded-[8px] text-[13px] font-semibold border transition-colors cursor-pointer"
+              [class.bg-brand]="paginaActual() === p"
+              [class.text-white]="paginaActual() === p"
+              [class.border-brand]="paginaActual() === p"
+              [class.border-[#e5e7eb]]="paginaActual() !== p"
+              [class.text-[#364153]]="paginaActual() !== p">
+              {{ p }}
+            </button>
+          }
+          <button type="button" (click)="cambiarPagina(paginaActual() + 1)"
+            [disabled]="paginaActual() === totalPaginas()"
+            class="size-8 flex items-center justify-center rounded-[8px] border border-[#e5e7eb] disabled:opacity-40 hover:bg-[#f3f4f6] transition-colors cursor-pointer">
+            <lucide-angular [img]="ChevronRightIcon" class="size-4" color="#364153" [strokeWidth]="1.5" />
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+@if (servicioPago()) {
+  <app-accion-registrar-pago
+    [servicio]="servicioPago()!"
+    [cargando]="guardandoPago()"
+    [error]="errorAccion()"
+    (confirmar)="onRegistrarPago($event)"
+    (cerrar)="cerrarPago()" />
+}
+
+@if (servicioNoPagado()) {
+  <app-mensaje-modal
+    tipo="advertencia"
+    titulo="Marcar como no pagado"
+    [mensaje]="'El servicio #' + servicioNoPagado()!.id + ' volverá a quedar como No pagado y se borrarán los datos del pago registrado. ¿Desea continuar?'"
+    [confirmable]="true"
+    [labelConfirmar]="guardandoPago() ? 'Procesando...' : 'Marcar no pagado'"
+    (confirmar)="onConfirmarNoPagado()"
+    (cerrar)="cerrarNoPagado()" />
+}
+
+@if (devolucionAccion(); as accion) {
+  <app-resolver-devolucion
+    [servicio]="accion.servicio"
+    [aprobar]="accion.aprobar"
+    [cargando]="guardandoDevolucion()"
+    (confirmar)="onResolverDevolucion($event)"
+    (cerrar)="cerrarResolverDevolucion()" />
+}
+
+@if (servicioRevision()) {
+  <app-revision-cancelacion
+    [servicio]="servicioRevision()!"
+    (cerrar)="servicioRevision.set(null)" />
+}
+
+@if (showExitoPago()) {
+  <app-exito-modal
+    [titulo]="tituloExito()"
+    [mensaje]="mensajeResultado()"
+    etiqueta="SERVICIO"
+    [detalle]="'#' + servicioResultado()?.id"
+    labelCerrar="Aceptar"
+    (cerrar)="cerrarExitoPago()" />
+}
+
+@if (showErrorPago()) {
+  <app-mensaje-modal
+    tipo="error"
+    [titulo]="tituloError()"
+    [mensaje]="mensajeResultado()"
+    (cerrar)="showErrorPago.set(false)" />
+}

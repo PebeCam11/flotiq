@@ -1,0 +1,322 @@
+<div class="p-4 md:p-8 flex flex-col gap-6 bg-[#f9fafb] min-h-full">
+
+  <!-- Header -->
+  <div>
+    <h1 class="text-[#101828] text-[30px] font-bold">Operaciones y Despacho</h1>
+    <p class="text-[#4a5565] text-[14px] mt-0.5">Asignación manual de servicios, operadores y unidades</p>
+  </div>
+
+  <!-- KPIs -->
+  <div class="grid grid-cols-2 lg:grid-cols-3 gap-4">
+    <div class="bg-white border border-[#e5e7eb] rounded-[14px] px-4 py-4 shadow-sm flex items-center justify-between">
+      <div>
+        <p class="text-[#6a7282] text-[12px]">Reservados</p>
+        <p class="text-[#101828] text-[32px] font-bold">{{ totalReservado() }}</p>
+      </div>
+      <lucide-angular [img]="AlertTriangleIcon" class="size-6" color="#e17100" [strokeWidth]="1.5" />
+    </div>
+    <div class="bg-white border border-[#e5e7eb] rounded-[14px] px-4 py-4 shadow-sm flex items-center justify-between">
+      <div>
+        <p class="text-[#6a7282] text-[12px]">Asignados</p>
+        <p class="text-[#101828] text-[32px] font-bold">{{ totalAsignado() }}</p>
+      </div>
+      <lucide-angular [img]="CheckCircle2Icon" class="size-6" color="#7c3aed" [strokeWidth]="1.5" />
+    </div>
+    <div class="bg-white border border-[#e5e7eb] rounded-[14px] px-4 py-4 shadow-sm flex items-center justify-between">
+      <div>
+        <p class="text-[#6a7282] text-[12px]">En Curso</p>
+        <p class="text-[#101828] text-[32px] font-bold">{{ totalEnCurso() }}</p>
+      </div>
+      <lucide-angular [img]="TruckIcon" class="size-6" color="var(--brand-primary)" [strokeWidth]="1.5" />
+    </div>
+  </div>
+
+  <!-- Tabla -->
+  <div class="bg-white border border-[#e5e7eb] rounded-[14px] shadow-sm overflow-hidden">
+
+    <!-- Search + tabs -->
+    <div class="flex flex-wrap items-end gap-3 px-5 py-4 border-b border-[#e5e7eb]">
+      <div class="flex flex-col gap-1">
+        <label class="text-[#6a7282] text-[11px] font-semibold uppercase tracking-wider">ID</label>
+        <div class="relative">
+          <lucide-angular [img]="SearchIcon" class="size-4 absolute left-3 top-1/2 -translate-y-1/2" color="#9ca3af" [strokeWidth]="1.5" />
+          <input type="text" [ngModel]="busquedaId()" (ngModelChange)="setBusquedaId($event)" name="busquedaId"
+            placeholder="Buscar por ID..."
+            class="border border-[#d1d5dc] rounded-[10px] pl-9 pr-3 h-9 text-[13px] text-[#101828] w-44 focus:outline-none focus:border-brand" />
+        </div>
+      </div>
+      <div class="flex flex-col gap-1">
+        <label class="text-[#6a7282] text-[11px] font-semibold uppercase tracking-wider">Fecha Inicio</label>
+        <div class="relative">
+          <lucide-angular [img]="CalendarIcon" class="size-4 absolute left-3 top-1/2 -translate-y-1/2" color="#9ca3af" [strokeWidth]="1.5" />
+          <input type="date" [ngModel]="fechaInicio()" (ngModelChange)="setFechaInicio($event)" name="fechaInicio"
+            class="border border-[#d1d5dc] rounded-[10px] pl-9 pr-3 h-9 text-[13px] text-[#101828] w-44 focus:outline-none focus:border-brand cursor-pointer" />
+        </div>
+      </div>
+      <div class="flex flex-col gap-1">
+        <label class="text-[#6a7282] text-[11px] font-semibold uppercase tracking-wider">Fecha Fin</label>
+        <div class="relative">
+          <lucide-angular [img]="CalendarIcon" class="size-4 absolute left-3 top-1/2 -translate-y-1/2" color="#9ca3af" [strokeWidth]="1.5" />
+          <input type="date" [ngModel]="fechaFin()" (ngModelChange)="setFechaFin($event)" name="fechaFin"
+            class="border border-[#d1d5dc] rounded-[10px] pl-9 pr-3 h-9 text-[13px] text-[#101828] w-44 focus:outline-none focus:border-brand cursor-pointer" />
+        </div>
+      </div>
+      <div class="flex flex-col gap-1">
+        <label class="text-[#6a7282] text-[11px] font-semibold uppercase tracking-wider">{{ 'cliente' | term }}</label>
+        <div class="relative">
+          <lucide-angular [img]="SearchIcon" class="size-4 absolute left-3 top-1/2 -translate-y-1/2" color="#9ca3af" [strokeWidth]="1.5" />
+          <input type="text" [ngModel]="nombreCliente()" (ngModelChange)="setNombreCliente($event)" name="nombreCliente"
+            placeholder="Buscar cliente..."
+            class="border border-[#d1d5dc] rounded-[10px] pl-9 pr-3 h-9 text-[13px] text-[#101828] w-44 focus:outline-none focus:border-brand" />
+        </div>
+      </div>
+      <div class="flex flex-col gap-1">
+        <label class="text-[#6a7282] text-[11px] font-semibold uppercase tracking-wider">{{ 'operador' | term }}</label>
+        <div class="relative">
+          <lucide-angular [img]="SearchIcon" class="size-4 absolute left-3 top-1/2 -translate-y-1/2" color="#9ca3af" [strokeWidth]="1.5" />
+          <input type="text" [ngModel]="nombreOperador()" (ngModelChange)="setNombreOperador($event)" name="nombreOperador"
+            placeholder="Buscar operador..."
+            class="border border-[#d1d5dc] rounded-[10px] pl-9 pr-3 h-9 text-[13px] text-[#101828] w-44 focus:outline-none focus:border-brand" />
+        </div>
+      </div>
+      <div class="flex flex-col gap-1">
+        <label class="text-[#6a7282] text-[11px] font-semibold uppercase tracking-wider">{{ 'codigoUnidad' | term }} {{ 'unidad' | term:'lower' }}</label>
+        <div class="relative">
+          <lucide-angular [img]="SearchIcon" class="size-4 absolute left-3 top-1/2 -translate-y-1/2" color="#9ca3af" [strokeWidth]="1.5" />
+          <input type="text" [ngModel]="codigoUnidad()" (ngModelChange)="setCodigoUnidad($event)" name="codigoUnidad"
+            [placeholder]="'Buscar ' + ('codigoUnidad' | term:'lower') + '...'"
+            class="border border-[#d1d5dc] rounded-[10px] pl-9 pr-3 h-9 text-[13px] text-[#101828] w-36 focus:outline-none focus:border-brand" />
+        </div>
+      </div>
+       <div class="flex flex-col gap-1">
+         <label class="text-[#6a7282] text-[11px] font-semibold uppercase tracking-wider">Estado Operación</label>
+        <div class="flex items-center gap-1 bg-[#f9fafb] border border-[#e5e7eb] rounded-[10px] p-1">
+          @for (tab of filtroTabs; track tab) {
+            <button type="button" (click)="cambiarTab(tab)"
+              class="px-4 h-8 rounded-[8px] text-[13px] font-semibold transition-colors cursor-pointer"
+              [class.bg-brand]="filtroTab() === tab"
+              [class.text-white]="filtroTab() === tab"
+              [class.text-[#6a7282]]="filtroTab() !== tab">
+              {{ tabLabel[tab] }}
+            </button>
+          }
+        </div>
+       </div>
+      
+      @if (hasFiltros()) {
+        <button type="button" (click)="limpiarFiltros()"
+          class="flex items-center gap-1.5 px-3 h-9 text-[13px] font-medium text-[#e7000b] border border-[#fecaca] bg-[#fff5f5] rounded-[10px] hover:bg-[#fef2f2] transition-colors cursor-pointer">
+          <lucide-angular [img]="XIcon" class="size-3.5" color="#e7000b" [strokeWidth]="2" />
+          Limpiar Filtros
+        </button>
+      }
+      <button type="button" (click)="cargar()"
+        class="ml-auto flex items-center gap-1.5 text-[#6a7282] text-[13px] hover:text-brand transition-colors cursor-pointer">
+        <lucide-angular [img]="RotateCcwIcon" class="size-4" [strokeWidth]="1.5" />
+        Actualizar
+      </button>
+    </div>
+
+    <div class="overflow-x-auto">
+      <!-- Header tabla -->
+      <div class="grid grid-cols-[0.5fr_2.2fr_1.1fr_0.6fr_1.3fr_1.3fr_0.8fr_0.8fr_0.9fr_0.7fr] gap-2 bg-[#f9fafb] border-b border-[#e5e7eb] px-4 py-2.5 min-w-[1200px]">
+        @for (col of columnas(); track col) {
+          <span class="text-[#6a7282] text-[11px] font-bold uppercase tracking-wider">{{ col }}</span>
+        }
+      </div>
+
+      <!-- Loading -->
+      @if (cargando()) {
+        <div class="py-12 flex justify-center text-[#9ca3af] text-[14px]">Cargando...</div>
+      }
+
+      <!-- Sin resultados -->
+      @if (!cargando() && reservas().length === 0) {
+        <div class="py-12 flex flex-col items-center gap-3 text-[#9ca3af]">
+          <lucide-angular [img]="TruckIcon" class="size-10" color="#d1d5dc" [strokeWidth]="1" />
+          <p class="text-[14px] font-medium text-[#6a7282]">Sin resultados para los filtros aplicados</p>
+        </div>
+      }
+
+      <!-- Filas -->
+      @for (r of reservas(); track r.id) {
+        <div class="grid grid-cols-[0.5fr_2.2fr_1.1fr_0.6fr_1.3fr_1.3fr_0.8fr_0.8fr_0.9fr_0.7fr] gap-2 items-center px-4 py-3.5 border-b border-[#f3f4f6] last:border-0 hover:bg-[#fafafa] transition-colors min-w-[1200px]">
+          <!-- ID -->
+          <p class="text-[#101828] text-[13px] font-bold font-mono">#{{ r.id }}</p>
+          <!-- LUGAR -->
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <div class="flex items-start gap-1">
+              <lucide-angular [img]="MapPinIcon" class="size-3 mt-0.5 shrink-0" color="#00a63e" [strokeWidth]="1.5" />
+              <span class="text-[#4a5565] text-[11px] leading-snug line-clamp-1">{{ r.direccionOrigen }}</span>
+            </div>
+            <div class="flex items-start gap-1">
+              <lucide-angular [img]="MapPinIcon" class="size-3 mt-0.5 shrink-0" color="#e7000b" [strokeWidth]="1.5" />
+              <span class="text-[#4a5565] text-[11px] leading-snug line-clamp-1">{{ r.direccionDestino }}</span>
+            </div>
+          </div>
+          <!-- FECHA / HORA -->
+          <div
+            class="inline-flex flex-col gap-1 rounded-md px-2 py-1"
+            [class]="servicioVencido(r) && r.estadoOperacion === 'ASIGNADO'
+              ? 'bg-[#fef2f2] border border-[#fca5a5]'
+              : ''">
+
+            <div class="flex items-center gap-1">
+              <lucide-angular
+                [img]="CalendarIcon"
+                class="size-3"
+                [color]="servicioVencido(r) ? '#c10007' : '#6a7282'" />
+              <span
+                [class]="servicioVencido(r) ? 'text-[#c10007] font-bold' : 'text-[#364153]'"
+                class="text-[11px]">
+                {{ formatFecha(r.fechaServicio) }}
+              </span>
+            </div>
+
+            <div class="flex items-center gap-1">
+              <lucide-angular
+                [img]="ClockIcon"
+                class="size-3"
+                [color]="servicioVencido(r) ? '#c10007' : '#6a7282'" />
+              <span
+                [class]="servicioVencido(r) ? 'text-[#c10007] font-bold' : 'text-[#364153]'"
+                class="text-[11px]">
+                {{ r.horaInicio }} - {{ r.horaFin }}
+              </span>
+            </div>
+
+          </div>
+          <!-- CAPACIDAD -->
+          <div>
+            <div class="bg-brand-50 border border-brand-200 rounded-lg px-2 py-0.5 inline-flex items-center gap-1">
+              <lucide-angular [img]="TruckIcon" class="size-3" color="var(--brand-primary)" [strokeWidth]="1.5" />
+              <span class="text-brand text-[11px] font-semibold" [title]="r.tipoUnidad ?? ''">x{{ r.capacidadRequerida }}</span>
+            </div>
+          </div>
+          <!-- CLIENTE -->
+          <span class="text-[#364153] text-[12px] line-clamp-2">
+            {{ r.nombreCliente ?? '—' }}
+            @if (r.empresa) {
+              <span class="text-[#6a7282]">
+                ({{ r.empresa }})
+              </span>
+            }
+          </span>
+          <!-- OPERADOR -->
+          <span class="text-[#364153] text-[12px] line-clamp-2">{{ r.nombreCompletoOperador ?? '—' }}</span>
+          <!-- UNIDAD -->
+          <span class="text-[#364153] text-[12px] font-mono">{{ r.codigoUnidad ?? '—' }}</span>
+          <!-- MONTO -->
+          <p class="text-[#101828] text-[13px] font-mono">{{ r.costo | moneda }}</p>
+          <!-- ESTADO -->
+          <span class="inline-block text-[11px] font-semibold rounded-full px-2.5 py-0.5 border w-fit"
+            [class]="estadoBadgeClass(r.estadoOperacion)">
+            {{ estadoLabel(r.estadoOperacion) }}
+          </span>
+          <!-- ACCIONES -->
+          <div class="flex items-center gap-1">
+            @if (puedeCancelarReprogramar(r)) {
+              <button type="button" (click)="abrirCancelar(r)"
+                class="size-7 flex items-center justify-center rounded-lg hover:bg-[#fef2f2] transition-colors cursor-pointer"
+                title="Cancelar">
+                <lucide-angular [img]="XCircleIcon" class="size-3.5" color="#e7000b" [strokeWidth]="1.5" />
+              </button>
+
+              <button type="button" (click)="abrirReprogramar(r)"
+                class="size-7 flex items-center justify-center rounded-lg hover:bg-[#fffbeb] transition-colors cursor-pointer"
+                title="Reprogramar">
+                <lucide-angular [img]="CalendarIcon" class="size-3.5" color="#e17100" [strokeWidth]="1.5" />
+              </button>
+            } @else if (soloDetalle(r)) {
+              <button type="button" (click)="abrirAsignar(r)"
+                class="size-7 flex items-center justify-center rounded-lg hover:bg-[#f3f4f6] transition-colors cursor-pointer"
+                title="Ver detalle">
+                <lucide-angular [img]="EyeIcon" class="size-3.5" color="#6a7282" [strokeWidth]="1.5" />
+              </button>
+            } @else {
+              <button type="button" (click)="abrirAsignar(r)"
+                class="size-7 flex items-center justify-center rounded-lg hover:bg-brand-50 transition-colors cursor-pointer"
+                title="Asignar">
+                <lucide-angular [img]="PencilIcon" class="size-3.5" color="var(--brand-primary)" [strokeWidth]="1.5" />
+              </button>
+              <button type="button" (click)="abrirCancelar(r)"
+                class="size-7 flex items-center justify-center rounded-lg hover:bg-[#fef2f2] transition-colors cursor-pointer"
+                title="Cancelar">
+                <lucide-angular [img]="XCircleIcon" class="size-3.5" color="#e7000b" [strokeWidth]="1.5" />
+              </button>
+              <button type="button" (click)="abrirReprogramar(r)"
+                class="size-7 flex items-center justify-center rounded-lg hover:bg-[#fffbeb] transition-colors cursor-pointer"
+                title="Reprogramar">
+                <lucide-angular [img]="CalendarIcon" class="size-3.5" color="#e17100" [strokeWidth]="1.5" />
+              </button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Paginación -->
+    @if (totalPaginas() > 1) {
+      <div class="flex items-center justify-between px-5 py-4 border-t border-[#e5e7eb]">
+        <span class="text-[#6a7282] text-[13px]">
+          Mostrando {{ rangoMostrado() }} de {{ totalRegistros() }} reservas
+        </span>
+        <div class="flex items-center gap-1">
+          <button type="button" (click)="cambiarPagina(paginaActual() - 1)"
+            [disabled]="paginaActual() === 1"
+            class="size-8 flex items-center justify-center rounded-[8px] border border-[#e5e7eb] disabled:opacity-40 hover:bg-[#f3f4f6] transition-colors cursor-pointer">
+            <lucide-angular [img]="ChevronLeftIcon" class="size-4" color="#364153" [strokeWidth]="1.5" />
+          </button>
+          @for (p of paginas(); track p) {
+            <button type="button" (click)="cambiarPagina(p)"
+              class="size-8 flex items-center justify-center rounded-[8px] text-[13px] font-semibold border transition-colors cursor-pointer"
+              [class.bg-brand]="paginaActual() === p"
+              [class.text-white]="paginaActual() === p"
+              [class.border-brand]="paginaActual() === p"
+              [class.border-[#e5e7eb]]="paginaActual() !== p"
+              [class.text-[#364153]]="paginaActual() !== p">
+              {{ p }}
+            </button>
+          }
+          <button type="button" (click)="cambiarPagina(paginaActual() + 1)"
+            [disabled]="paginaActual() === totalPaginas()"
+            class="size-8 flex items-center justify-center rounded-[8px] border border-[#e5e7eb] disabled:opacity-40 hover:bg-[#f3f4f6] transition-colors cursor-pointer">
+            <lucide-angular [img]="ChevronRightIcon" class="size-4" color="#364153" [strokeWidth]="1.5" />
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+@if (showAsignar() && reservaAsignar()) {
+  <app-asignar-servicio
+    [reserva]="reservaAsignar()!"
+    [soloDetalle]="asignarSoloDetalle()"
+    (confirmar)="onConfirmarAsignacion($event)"
+    (cerrar)="showAsignar.set(false)" />
+}
+
+@if (showCancelar() && reservaCancelar()) {
+  <app-cancelar-servicio
+    [reserva]="reservaCancelar()!"
+    [motivoSugerido]="motivoCancelacionSugerido(reservaCancelar()!)"
+    (confirmar)="onConfirmarCancelacion($event)"
+    (cerrar)="showCancelar.set(false)" />
+}
+
+@if (showReprogramar() && reservaReprogramar()) {
+  <app-reprogramar-servicio
+    [reserva]="reservaReprogramar()!"
+    (confirmar)="onConfirmarReprogramacion($event)"
+    (cerrar)="showReprogramar.set(false)" />
+}
+
+@if (showExito()) {
+  <app-exito-modal
+    [titulo]="exitoTitulo()"
+    [mensaje]="exitoMensaje()"
+    [etiqueta]="exitoEtiqueta()"
+    [detalle]="exitoDetalle()"
+    (cerrar)="onCerrarExito()" />
+}

@@ -1,0 +1,480 @@
+<div class="detail-page">
+  <div class="top-bar" >
+    <button class="back" type="button" (click)="back()">
+      <i class="bi bi-arrow-left"></i>
+      Mis Rutas
+    </button>
+  </div>
+
+  <app-header
+    variant="detail"
+    [serviceCode] = "service?.codeLabel"
+    [status] = "service?.estado"
+  >
+  </app-header>
+
+  <section class="nav-persist">
+    <div class="nav-title">NAVEGACIÓN PERSISTENTE</div>
+
+    <div class="nav-actions">
+      <button type="button" class="nav-btn origin" (click)="goToOrigin()">
+        <i class="bi bi-geo-alt-fill"></i>
+        <span>Ir al Origen</span>
+        <i class="bi bi-box-arrow-up-right"></i>
+      </button>
+
+      <button type="button" class="nav-btn destination" (click)="goToDestination()">
+        <i class="bi bi-flag-fill"></i>
+        <span>Ir al Destino</span>
+        <i class="bi bi-box-arrow-up-right"></i>
+      </button>
+    </div>
+  </section>
+
+  <main class="detail-content" *ngIf="service; else notFound">
+    <div class="card card-duo">
+      <div class="duo-item">
+        <div class="duo-ico">
+          <i class="bi bi-clock"></i>
+        </div>
+        <div class="duo-body">
+          <div class="duo-label">Bloque Horario</div>
+          <div class="duo-value">{{ service.horaInicio }} - {{service.horaFinal}}</div>
+        </div>
+      </div>
+
+      <div class="duo-divider"></div>
+
+      <div class="duo-item">
+        <div class="duo-ico">
+          <i class="bi bi-calendar3"></i>
+        </div>
+        <div class="duo-body">
+          <div class="duo-label">Fecha</div>
+          <div class="duo-value">{{ service.fecha }}</div>
+        </div>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="section-head">
+        <i class="bi bi-person"></i>
+        <span>CLIENTE</span>
+      </div>
+
+      <div class="row-soft">
+        <div class="circle-ico">
+          <i class="bi bi-person"></i>
+        </div>
+        <div class="row-soft-body">
+          <div class="row-soft-title">{{ service.nombreCliente }}</div>
+          <div class="row-soft-sub" *ngIf="empresa.modulo('itemsServicio')">
+            {{ service.cantidadItems }}
+            {{ (service.cantidadItems === 1 ? 'item' : 'items') | term }}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" *ngIf="service.tipoUnidad || service.codigoUnidad">
+      <div class="section-head">
+        <i class="bi bi-truck"></i>
+        <span>{{ 'unidad' | term | uppercase }}</span>
+      </div>
+
+      <div class="row-soft">
+        <div class="circle-ico">
+          <i class="bi bi-truck"></i>
+        </div>
+        <div class="row-soft-body">
+          <div class="row-soft-title">{{ service.tipoUnidad ?? ('unidad' | term) }}</div>
+          <div class="row-soft-sub" *ngIf="service.codigoUnidad">
+            {{ 'codigoUnidad' | term }}: <strong>{{ service.codigoUnidad }}</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="card">
+      <div class="card-title">Ruta del Servicio</div>
+
+      <div class="route">
+        <div class="route-point origin">
+          <div class="dot">
+            <i class="bi bi-geo-alt-fill"></i>
+          </div>
+          <div class="route-text">
+            <div class="label">{{ 'origen' | term }}</div>
+            <div class="value">{{ service.origenDireccion }}</div>
+          </div>
+        </div>
+
+        <div class="line"></div>
+
+        <div class="route-point destination">
+          <div class="dot">
+            <i class="bi bi-geo-alt-fill"></i>
+          </div>
+          <div class="route-text">
+            <div class="label">{{ 'destino' | term }}</div>
+            <div class="value">{{ service.destinoDireccion }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="metrics">
+        <div class="metric-card blue">
+          <div class="metric-head">
+            <i class="bi bi-signpost-split"></i>
+            Distancia
+          </div>
+          <div class="metric-value">{{ service.distanciaKm }} km</div>
+        </div>
+
+        <div class="metric-card purple">
+          <div class="metric-head">
+            <i class="bi bi-clock"></i>
+            Duración est.
+          </div>
+          <div class="metric-value">{{ service.tiempoEstimadoMin }} min</div>
+        </div>
+      </div>
+    </div>
+
+    <section class="card" *ngIf="empresa.modulo('itemsServicio')">
+      <div class="section-head">
+        <i class="bi bi-box-seam"></i>
+        <span>{{ 'items' | term | uppercase }}</span>
+      </div>
+
+      <div class="vehicle-list" *ngIf="service.items.length > 0; else noItems">
+        <div class="vehicle-row" *ngFor="let v of service.items; let i = index">
+          <div class="vehicle-ico">
+            <i class="bi bi-box-seam"></i>
+          </div>
+
+          <div class="vehicle-body">
+            <div class="vehicle-top">
+              <span class="plate-pill" [title]="'identificadorItem' | term">{{ v.identificador ?? '—' }}</span>
+              <span class="tipo-badge" *ngIf="v.tipo">{{ v.tipo }}</span>
+            </div>
+            <div class="vehicle-model" *ngIf="v.descripcion">{{ v.descripcion }}</div>
+            <div class="vehicle-obs" *ngIf="v.observacion">
+              <i class="bi bi-chat-left-text"></i>{{ v.observacion }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <ng-template #noItems>
+        <div class="vehicle-empty">
+          <i class="bi bi-box-seam"></i>
+          <span>Sin {{ 'items' | term | lowercase }} registrados</span>
+        </div>
+      </ng-template>
+    </section>
+
+    <!-- <section class="card">
+      <div class="section-head">
+        <i class="bi bi-journal-text"></i>
+        <span>NOTAS ADICIONALES</span>
+      </div>
+
+      <div class="note-box">
+        {{ service.notas}}
+      </div>
+    </section> -->
+
+    <!-- <div *ngIf="service.estado === 'en-progreso'" style="margin-bottom: 12px;">
+
+      <div class="bottom-hint-complete-2" *ngIf="service.hasArrived; else waitingGps">
+        <div class="hint-icon success">
+          <i class="bi bi-pin-map"></i>
+        </div>
+        <span class="hint-text">
+          ¡Geocerca validada — Puedes finalizar el servicio!
+        </span>
+      </div>
+      <ng-template #waitingGps>
+        <div class="bottom-hint-waiting">
+          <div class="hint-icon waiting">
+            <i class="bi bi-geo-alt"></i>
+          </div>
+          <span class="hint-text">
+            Esperando validación GPS al llegar al destino...
+          </span>
+        </div>
+      </ng-template>
+    </div> -->
+
+    <section class="info-blue">
+      <div class="info-blue-ico">
+        <i class="bi bi-info-circle"></i>
+      </div>
+      <div class="info-blue-text">
+        <ng-container *ngIf="geocercaActiva; else sinGeocerca">
+          Al finalizar, el sistema validará tu ubicación actual. El registro de hora y ubicación es automático; no requiere ingreso manual.
+        </ng-container>
+        <ng-template #sinGeocerca>
+          El registro de hora de inicio y finalización es automático; no requiere ingreso manual.
+        </ng-template>
+      </div>
+    </section>
+
+    <footer class="bottom-cta" *ngIf="service">
+      <div class="bottom-hint" *ngIf="service.estado === 'pendiente' && canStartService">
+        Selecciona app de navegación e inicia el servicio
+      </div>
+
+      <div
+        class="future-warning"
+        *ngIf="service.estado === 'pendiente' && !canStartService">
+
+        <i class="bi bi-exclamation-triangle-fill"></i>
+
+        <div class="future-warning-content">
+          <div class="future-warning-title">
+            {{ isServicePast ? 'Servicio programado para una fecha pasada' : 'Servicio programado para una fecha futura' }}
+          </div>
+
+          <div class="future-warning-text">
+            Este servicio podrá iniciarse únicamente el día
+            <strong>{{ service.fecha }}</strong>.
+          </div>
+        </div>
+
+      </div>
+      
+      <button
+        class="btn-main"
+        (click)="startServiceOnly()"
+        *ngIf="service.estado === 'pendiente'"
+        [disabled]="isStarting || !canStartService"
+        [class.btn-main-disabled]="!canStartService">
+        <i class="bi bi-play-fill" *ngIf="!isStarting"></i>
+        <span class="btn-spinner" *ngIf="isStarting"></span>
+        {{ isStarting ? 'Iniciando...' : 'Iniciar Servicio' }}
+      </button>
+
+      <!-- <div class="bottom-hint-complete" *ngIf="service.hasArrived;">
+        <i class="bi bi-pin-map"></i>
+        ¡Geocerca validada! Botón habilitado
+      </div> -->
+
+      <button
+        class="btn-main"
+        (click)="openFinishModal()"
+        *ngIf="service.estado === 'en-progreso'"
+        [disabled]="isCheckingFinish || isFinishing">
+        <span class="btn-spinner" *ngIf="isCheckingFinish || isFinishing"></span>
+        <i class="bi bi-check2-square" *ngIf="!isCheckingFinish && !isFinishing"></i>
+        {{ isFinishing ? 'Finalizando...' : isCheckingFinish ? 'Validando ubicación...' : 'Finalizar ' + ('servicio' | term) }}
+      </button>
+    </footer>
+  </main>
+
+  <ng-template #notFound>
+    <main class="detail-content">
+      <div class="empty" *ngIf="isLoadingService; else noEncontrado">
+        <i class="bi bi-arrow-repeat"></i>
+        <p>Cargando...</p>
+      </div>
+      <ng-template #noEncontrado>
+        <div class="empty">
+          <i class="bi bi-exclamation-triangle"></i>
+          <p>No se encontró el {{ 'servicio' | term | lowercase }}.</p>
+        </div>
+      </ng-template>
+    </main>
+  </ng-template>
+
+  <div class="nav-modal" *ngIf="isNavModalOpen" (click)="closeNavModal()">
+    <div class="nav-sheet" (click)="$event.stopPropagation()">
+      <div class="nav-head">
+        <div 
+          class="nav-point-ico"
+          [ngClass]="navPoint === 'origen' ? 'ico-origin' : 'ico-dest'">
+          <i 
+            class="bi"
+            [ngClass]="navPoint === 'origen' ? 'bi-geo-alt-fill' : 'bi-flag-fill'">
+          </i>
+        </div>
+
+        <div class="nav-title">
+          <h3>Iniciar Navegación</h3>
+          <p>Selecciona una app para dirigirte al punto asignado</p>
+        </div>
+
+        <button class="nav-close" (click)="closeNavModal()">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <button class="nav-option" (click)="selectGps('waze')">
+        <div class="opt-left">
+          <div class="opt-badge waze">
+            <i class="bi bi-send-fill"></i>
+          </div>
+          <div>
+            <div class="opt-name">Waze</div>
+            <div class="opt-sub">Navegación con alertas en tiempo real</div>
+          </div>
+        </div>
+        <i class="bi bi-chevron-right opt-arrow"></i>
+      </button>
+
+      <button class="nav-option" (click)="selectGps('googlemaps')">
+        <div class="opt-left">
+          <div class="opt-badge gmaps">
+            <i class="bi bi-geo-alt-fill"></i>
+          </div>
+          <div>
+            <div class="opt-name">Google Maps</div>
+            <div class="opt-sub">Navegación precisa con Street View</div>
+          </div>
+        </div>
+        <i class="bi bi-chevron-right opt-arrow"></i>
+      </button>
+
+      <div class="nav-point-body">
+        <div 
+          class="nav-point-label"
+          [ngClass]="navPoint === 'origen' ? 'label-origin' : 'label-dest'">
+          <i 
+            class="bi me-1"
+            [ngClass]="navPoint === 'origen' ? 'bi-geo-alt' : 'bi-flag'">
+          </i>
+          {{ (navPoint === 'origen' ? 'origen' : 'destino') | term }}
+        </div>
+        <div class="nav-point-value">
+          {{ navPoint === 'origen' ? service?.origenDireccion : service?.destinoDireccion }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="finish-modal" *ngIf="isFinishModalOpen" (click)="closeFinishModal()">
+    <div class="finish-sheet" (click)="$event.stopPropagation()">
+
+      <div class="finish-grabber"></div>
+
+      <div class="finish-head">
+        <div class="finish-ico">
+          <i class="bi bi-shield-check"></i>
+        </div>
+
+        <div class="finish-title">
+          <h3>Confirmación Operativa</h3>
+          <p>Verifica antes de cerrar el servicio</p>
+        </div>
+
+        <button class="finish-close" (click)="closeFinishModal()">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <div class="finish-card" *ngIf="service">
+        <div class="finish-card-top">
+          <div class="finish-card-label">SERVICIO</div>
+          <span class="finish-pill">{{ service.codeLabel }}</span>
+        </div>
+
+        <div class="finish-route">
+          <div class="finish-addr origin">
+            <i class="bi bi-geo-alt-fill"></i>
+            <div>
+              <div class="addr-label">{{ 'origen' | term }}</div>
+              <div class="addr-value">{{ service.origenDireccion }}</div>
+            </div>
+          </div>
+          <div class="finish-divider"></div>
+          <div class="finish-addr destination">
+            <i class="bi bi-flag-fill"></i>
+            <div>
+              <div class="addr-label">{{ 'destino' | term }}</div>
+              <div class="addr-value">{{ service.destinoDireccion }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="finish-section-title">
+        <span>CONFIRMACIÓN DE TAREAS</span>
+      </div>
+
+      <label class="finish-check">
+        <input type="checkbox" [(ngModel)]="finishConfirmed" />
+        <span class="check-ui"></span>
+        <span class="check-text">
+          Confirmo la ejecución de todas las tareas operativas y la entrega en el punto de destino
+        </span>
+      </label>
+
+      <button class="finish-btn" [disabled]="!finishConfirmed || isFinishing" (click)="confirmFinish()">
+        <span class="btn-spinner btn-spinner--dark" *ngIf="isFinishing"></span>
+        <i class="bi bi-shield-check" *ngIf="!isFinishing"></i>
+        {{ isFinishing ? 'Finalizando...' : 'Confirmar Finalización' }}
+      </button>
+
+    </div>
+  </div>
+
+  <div class="far-modal" *ngIf="isFarModalOpen" (click)="closeFarModal()">
+    <div class="far-sheet" (click)="$event.stopPropagation()">
+
+      <div class="far-grabber"></div>
+
+      <div class="far-head">
+        <div class="far-ico">
+          <i class="bi bi-geo-alt"></i>
+        </div>
+
+        <div class="far-title">
+          <h3>Aún estás lejos del destino</h3>
+          <p>
+            Estás a <b>{{ distanceToDestMeters }}</b> metros aprox.
+            del {{ 'destino' | term | lowercase }}. Acércate para poder finalizar el servicio.
+          </p>
+        </div>
+
+        <button class="far-close" (click)="closeFarModal()">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <div class="far-actions">
+        <button class="far-btn" (click)="closeFarModal()">
+          Entendido
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Modal resultado iniciar servicio -->
+  <div class="result-modal" *ngIf="isResultModalOpen" (click)="closeResultModal()">
+    <div class="result-sheet" (click)="$event.stopPropagation()">
+      <div class="result-grabber"></div>
+
+      <div class="result-ico" [class.result-ico--success]="resultSuccess" [class.result-ico--error]="!resultSuccess">
+        <i class="bi" [class.bi-check-lg]="resultSuccess" [class.bi-exclamation-triangle]="!resultSuccess"></i>
+      </div>
+
+      <div class="result-title" [class.result-title--success]="resultSuccess" [class.result-title--error]="!resultSuccess">
+        {{ resultSuccess
+            ? (resultContext === 'finalizar' ? '¡Servicio finalizado!' : '¡Servicio iniciado!')
+            : (resultContext === 'finalizar' ? 'No se pudo finalizar' : 'No se pudo iniciar') }}
+      </div>
+
+      <div class="result-message">{{ resultMessage }}</div>
+
+      <button class="result-btn" [class.result-btn--success]="resultSuccess" [class.result-btn--error]="!resultSuccess"
+        (click)="closeResultModal()">
+        Entendido
+      </button>
+    </div>
+  </div>
+
+</div>

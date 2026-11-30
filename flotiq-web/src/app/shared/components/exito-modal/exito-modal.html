@@ -1,0 +1,35 @@
+<div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" (click)="cerrar.emit()">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-[420px] overflow-hidden" (click)="$event.stopPropagation()">
+
+    <div class="px-6 py-10 flex flex-col items-center text-center gap-5">
+
+      <!-- Checkmark -->
+      <div class="size-20 bg-[#f0fdf4] border-2 border-[#7bf1a8] rounded-full flex items-center justify-center">
+        <lucide-angular [img]="CircleCheckIcon" class="size-10" color="#00a63e" [strokeWidth]="1.5" />
+      </div>
+
+      <div>
+        <h2 class="text-[#101828] text-[28px] font-bold">{{ titulo() }}</h2>
+        <p class="text-[#6a7282] text-[14px] mt-1">{{ mensaje() }}</p>
+      </div>
+
+      <!-- Detalle destacado (opcional) -->
+      @if (detalle()) {
+        <div class="bg-brand-50 border border-brand-200 rounded-[14px] px-8 py-4 w-full">
+          @if (etiqueta()) {
+            <p class="text-[#6a7282] text-[12px] uppercase tracking-wider font-semibold mb-1">{{ etiqueta() }}</p>
+          }
+          <p class="text-brand text-[36px] font-bold font-mono">{{ detalle() }}</p>
+        </div>
+      }
+
+      <!-- Botón cerrar -->
+      <button type="button" (click)="cerrar.emit()"
+        class="w-full bg-brand hover:bg-brand-hover text-white text-[14px] font-semibold rounded-[10px] h-11 transition-colors cursor-pointer">
+        {{ labelCerrar() }}
+      </button>
+
+    </div>
+
+  </div>
+</div>

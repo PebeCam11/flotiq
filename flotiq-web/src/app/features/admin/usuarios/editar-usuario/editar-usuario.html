@@ -1,0 +1,195 @@
+<div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-[560px] overflow-hidden">
+
+    <!-- Header -->
+    <div class="bg-brand px-6 py-5 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <lucide-angular [img]="UserCogIcon" class="size-5" color="white" [strokeWidth]="1.5" />
+        <div>
+          <h2 class="text-white text-[20px] font-bold">Editar Usuario</h2>
+          <p class="text-brand-200 text-[13px]">Usuario con Id #{{ usuario().id }}</p>
+        </div>
+      </div>
+      <button type="button" (click)="cerrar.emit()" [disabled]="guardando()"
+        class="size-8 flex items-center justify-center rounded-lg hover:bg-[rgba(255,255,255,0.2)] transition-colors cursor-pointer disabled:opacity-50">
+        <lucide-angular [img]="XIcon" class="size-5" color="white" [strokeWidth]="1.5" />
+      </button>
+    </div>
+
+    @if (errorMsg()) {
+      <div class="px-6 pt-4">
+        <app-error-banner [mensaje]="errorMsg()" />
+      </div>
+    }
+
+    <div class="p-6 flex flex-col gap-5 max-h-[70vh] overflow-y-auto">
+
+      <!-- DATOS DE CONTACTO -->
+      <div>
+        <p class="text-[#6a7282] text-[11px] font-bold uppercase tracking-wider mb-3">Datos de Contacto</p>
+        <div class="flex flex-col gap-3">
+
+          <!-- Nombres + Apellidos -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <div class="flex justify-between items-center mb-1.5">
+                <label class="text-[#364153] text-[13px] font-medium">Nombres *</label>
+                <span class="text-[11px]"
+                  [class.text-[#e7000b]]="nombres().length > 100"
+                  [class.text-[#e17100]]="nombres().length > 80 && nombres().length <= 100"
+                  [class.text-[#9ca3af]]="nombres().length <= 80">
+                  {{ nombres().length }}/100
+                </span>
+              </div>
+              <input type="text" [ngModel]="nombres()" (ngModelChange)="nombres.set($event)" name="nombres"
+                maxlength="100"
+                class="w-full border rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none transition-colors"
+                [class.border-[#e7000b]]="errores().nombres"
+                [class.border-[#d1d5dc]]="!errores().nombres"
+                [class.focus:border-brand]="!errores().nombres" />
+              @if (errores().nombres) {
+                <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().nombres }}</p>
+              }
+            </div>
+            <div>
+              <div class="flex justify-between items-center mb-1.5">
+                <label class="text-[#364153] text-[13px] font-medium">Apellidos *</label>
+                <span class="text-[11px]"
+                  [class.text-[#e7000b]]="apellidos().length > 100"
+                  [class.text-[#e17100]]="apellidos().length > 80 && apellidos().length <= 100"
+                  [class.text-[#9ca3af]]="apellidos().length <= 80">
+                  {{ apellidos().length }}/100
+                </span>
+              </div>
+              <input type="text" [ngModel]="apellidos()" (ngModelChange)="apellidos.set($event)" name="apellidos"
+                maxlength="100"
+                class="w-full border rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none transition-colors"
+                [class.border-[#e7000b]]="errores().apellidos"
+                [class.border-[#d1d5dc]]="!errores().apellidos"
+                [class.focus:border-brand]="!errores().apellidos" />
+              @if (errores().apellidos) {
+                <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().apellidos }}</p>
+              }
+            </div>
+          </div>
+
+          <!-- Teléfono -->
+          <div>
+            <div class="flex justify-between items-center mb-1.5">
+              <label class="text-[#364153] text-[13px] font-medium">Teléfono *</label>
+              <span class="text-[11px]"
+                [class.text-[#e7000b]]="telefono().length > 50"
+                [class.text-[#e17100]]="telefono().length > 40 && telefono().length <= 50"
+                [class.text-[#9ca3af]]="telefono().length <= 40">
+                {{ telefono().length }}/50
+              </span>
+            </div>
+            <input type="tel" [ngModel]="telefono()" (ngModelChange)="telefono.set($event)" name="telefono"
+              maxlength="50"
+              class="w-full border rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none transition-colors"
+              [class.border-[#e7000b]]="errores().telefono"
+              [class.border-[#d1d5dc]]="!errores().telefono"
+              [class.focus:border-brand]="!errores().telefono" />
+            @if (errores().telefono) {
+              <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().telefono }}</p>
+            }
+          </div>
+
+        </div>
+      </div>
+
+      <!-- CREDENCIALES DE ACCESO -->
+      <div class="bg-[#fffbeb] border border-[#ffd230] rounded-[12px] p-4">
+        <p class="text-[#bb4d00] text-[11px] font-bold uppercase tracking-wider mb-1">Credenciales de Acceso</p>
+        <p class="text-[#e17100] text-[12px] mb-3">Correo y contraseña para iniciar sesión en el sistema</p>
+        <div class="flex flex-col gap-3">
+
+          <!-- Correo (read-only) -->
+          <div>
+            <label class="text-[#364153] text-[13px] font-medium mb-1.5 block">Correo Electrónico</label>
+            <input type="email" [value]="usuario().correo" disabled name="correo"
+              class="w-full border border-[#e5e7eb] rounded-[10px] px-3 py-2.5 text-[14px] text-[#9ca3af] bg-[#f9fafb] cursor-not-allowed" />
+            <p class="text-[11px] text-[#9ca3af] mt-1">El correo electrónico no puede modificarse.</p>
+          </div>
+
+          <!-- Nueva Contraseña -->
+          <div>
+            <div class="flex justify-between items-center mb-1.5">
+              <label class="text-[#364153] text-[13px] font-medium">
+                Nueva Contraseña <span class="text-[#9ca3af] font-normal">(vacío = conservar actual)</span>
+              </label>
+              <span class="text-[11px]"
+                [class.text-[#e7000b]]="contrasena().length > 20"
+                [class.text-[#e17100]]="contrasena().length >= 16 && contrasena().length <= 20"
+                [class.text-[#9ca3af]]="contrasena().length < 16">
+                {{ contrasena().length }}/20
+              </span>
+            </div>
+            <div class="flex gap-2">
+              <input type="text" [ngModel]="contrasena()" (ngModelChange)="contrasena.set($event)" name="contrasena"
+                placeholder="Mín. 8 caracteres" maxlength="20"
+                class="flex-1 border rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none transition-colors"
+                [class.border-[#e7000b]]="errores().contrasena"
+                [class.border-[#d1d5dc]]="!errores().contrasena"
+                [class.focus:border-brand]="!errores().contrasena" />
+              <button type="button" (click)="generarContrasena()"
+                class="flex items-center gap-1.5 bg-[#e17100] text-white text-[13px] font-semibold rounded-[10px] px-3 h-10 hover:bg-[#bb4d00] transition-colors cursor-pointer shrink-0">
+                <lucide-angular [img]="RefreshCwIcon" class="size-4" color="white" [strokeWidth]="1.5" />
+                Generar
+              </button>
+            </div>
+            @if (errores().contrasena) {
+              <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().contrasena }}</p>
+            }
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ROL DE ACCESO -->
+      <div class="bg-[#f0fdf4] border border-[#7bf1a8] rounded-[12px] p-4">
+        <p class="text-[#008236] text-[11px] font-bold uppercase tracking-wider mb-1">Rol de Acceso</p>
+        <p class="text-[#00a63e] text-[12px] mb-3">Define los permisos del usuario en el sistema</p>
+        <div>
+          <label class="text-[#364153] text-[13px] font-medium mb-1.5 block">Rol *</label>
+          <select [ngModel]="rol()" (ngModelChange)="rol.set($event)" name="rol"
+            class="w-full border border-[#d1d5dc] rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none focus:border-brand bg-white cursor-pointer">
+            @for (r of roles; track r) {
+              <option [value]="r">{{ r }}</option>
+            }
+          </select>
+          <!-- <div class="mt-2.5 flex flex-col gap-1">
+            <p class="text-[#364153] text-[12px]">
+              <strong class="text-[#101828]">Administrador:</strong> Acceso total al sistema, gestión de usuarios y configuración
+            </p>
+            <p class="text-[#364153] text-[12px]">
+              <strong class="text-[#101828]">Staff:</strong> Acceso a operaciones, reservas, clientes y reportes
+            </p>
+          </div> -->
+        </div>
+      </div>
+
+    </div>
+
+    <div class="px-6 py-4 border-t border-[#e5e7eb] flex gap-3">
+      <button type="button" (click)="cerrar.emit()" [disabled]="guardando()"
+        class="flex-1 border border-[#d1d5dc] text-[#364153] text-[14px] font-medium rounded-[10px] h-10 hover:bg-[#f9fafb] disabled:opacity-50 transition-colors cursor-pointer">
+        Cancelar
+      </button>
+      <button type="button" (click)="onGuardar()" [disabled]="guardando()"
+        class="flex-1 bg-brand hover:bg-brand-hover disabled:opacity-50 disabled:cursor-not-allowed text-white text-[14px] font-semibold rounded-[10px] h-10 transition-colors cursor-pointer">
+        @if (guardando()) { Guardando... } @else { Guardar Cambios }
+      </button>
+    </div>
+  </div>
+</div>
+
+@if (exitoModal()) {
+  <app-exito-modal
+    [titulo]="exitoModal()!.titulo"
+    [mensaje]="exitoModal()!.mensaje"
+    etiqueta="ID USUARIO"
+    [detalle]="exitoModal()!.detalle"
+    labelCerrar="Aceptar"
+    (cerrar)="guardar.emit()" />
+}

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">FLOTIQ</string>
+    <string name="title_activity_main">FLOTIQ</string>
+    <string name="package_name">com.softbrilliance.flotiq</string>
+    <string name="custom_url_scheme">com.softbrilliance.flotiq</string>
+</resources>

@@ -1,0 +1,351 @@
+<div class="flex flex-col gap-6">
+  <div>
+    <h2 class="text-[#101828] text-[20px] font-semibold">Parámetros Operativos Globales</h2>
+    <p class="text-[#4a5565] text-[13px] mt-0.5">Configure los parámetros que afectan a todos los servicios</p>
+  </div>
+
+  <!-- Sección 1: Horario Operativo -->
+  <div class="bg-white border border-[#e5e7eb] rounded-[14px] shadow-sm p-6 flex flex-col gap-5">
+    <div class="flex items-center gap-3 pb-4 border-b border-[#f3f4f6]">
+      <div class="size-9 rounded-[10px] bg-brand-50 flex items-center justify-center flex-shrink-0">
+        <lucide-angular [img]="ClockIcon" class="size-5" color="var(--brand-primary)" [strokeWidth]="1.5" />
+      </div>
+      <div>
+        <h3 class="text-[#101828] text-[15px] font-semibold">Horario Operativo</h3>
+        <p class="text-[#6a7282] text-[12px]">Zona horaria y anticipación mínima de reserva</p>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+      <div>
+        <label for="zonaHoraria" class="text-[#364153] text-[13px] font-semibold mb-1.5 block">Zona Horaria</label>
+        <input type="search" [ngModel]="filtroZona()" (ngModelChange)="filtroZona.set($event)" name="filtroZona"
+          placeholder="Buscar zona (ej. Lima, Bogota, Madrid)..." aria-label="Buscar zona horaria"
+          class="w-full border border-[#d1d5dc] rounded-t-[10px] border-b-0 px-4 py-2 text-[13px] text-[#101828] placeholder:text-[#9ca3af] focus:outline-none focus:border-brand" />
+        <select id="zonaHoraria" [ngModel]="zonaHoraria()" (ngModelChange)="zonaHoraria.set($event)" name="zonaHoraria"
+          class="w-full border rounded-b-[10px] px-4 py-3 text-[15px] font-semibold text-[#101828] bg-white cursor-pointer focus:outline-none"
+          [class.border-[#e7000b]]="errores().zonaHoraria || zonaInvalida()"
+          [class.focus:border-[#e7000b]]="errores().zonaHoraria || zonaInvalida()"
+          [class.border-[#d1d5dc]]="!errores().zonaHoraria && !zonaInvalida()"
+          [class.focus:border-brand]="!errores().zonaHoraria && !zonaInvalida()">
+          @if (!zonaHoraria()) {
+            <option value="" disabled>-- Seleccione una zona horaria --</option>
+          }
+          @if (zonaInvalida()) {
+            <option [value]="zonaHoraria()" disabled>{{ zonaHoraria() }} (no válida)</option>
+          }
+          @if (zonasFiltradas().america.length > 0) {
+            <optgroup label="América">
+              @for (z of zonasFiltradas().america; track z.id) {
+                <option [value]="z.id">{{ z.etiqueta }}</option>
+              }
+            </optgroup>
+          }
+          @if (zonasFiltradas().resto.length > 0) {
+            <optgroup label="Resto del mundo">
+              @for (z of zonasFiltradas().resto; track z.id) {
+                <option [value]="z.id">{{ z.etiqueta }}</option>
+              }
+            </optgroup>
+          }
+        </select>
+        @if (errores().zonaHoraria) {
+          <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().zonaHoraria }}</p>
+        } @else if (zonaInvalida()) {
+          <p class="text-[#e7000b] text-[11px] mt-1">El valor guardado "{{ zonaHoraria() }}" no es una zona horaria válida. Seleccione una de la lista.</p>
+        } @else {
+          <p class="text-[#6a7282] text-[12px] mt-1">Zona horaria IANA del negocio (ej. America/Lima). Escriba arriba para filtrar.</p>
+        }
+      </div>
+      <div>
+        <label class="text-[#364153] text-[13px] font-semibold mb-1.5 block">Tiempo de Corte (horas)</label>
+        <input type="number" [ngModel]="tiempoCorte()" (ngModelChange)="tiempoCorte.set(+$event)" name="tiempoCorte"
+          class="w-full border rounded-[10px] px-4 py-3.5 text-[18px] font-semibold text-[#101828] focus:outline-none"
+          [class.border-[#e7000b]]="errores().tiempoCorte"
+          [class.focus:border-[#e7000b]]="errores().tiempoCorte"
+          [class.border-[#d1d5dc]]="!errores().tiempoCorte"
+          [class.focus:border-brand]="!errores().tiempoCorte" />
+        @if (errores().tiempoCorte) {
+          <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().tiempoCorte }}</p>
+        } @else {
+          <p class="text-[#6a7282] text-[12px] mt-1">Anticipación mínima para realizar una reserva</p>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Sección 2: Temporizadores de Servicio -->
+  <div class="bg-white border border-[#e5e7eb] rounded-[14px] shadow-sm p-6 flex flex-col gap-5">
+    <div class="flex items-center gap-3 pb-4 border-b border-[#f3f4f6]">
+      <div class="size-9 rounded-[10px] bg-[#fff7ed] flex items-center justify-center flex-shrink-0">
+        <lucide-angular [img]="TimerIcon" class="size-5" color="#c2410c" [strokeWidth]="1.5" />
+      </div>
+      <div>
+        <h3 class="text-[#101828] text-[15px] font-semibold">Temporizadores de Servicio</h3>
+        <p class="text-[#6a7282] text-[12px]">Tiempos máximos de atención y tolerancia para gestión y clientes</p>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div>
+        <label class="text-[#364153] text-[13px] font-semibold mb-1.5 block">Timer Administrativo (min)</label>
+        <input type="number" [ngModel]="timerAdministrativo()" (ngModelChange)="timerAdministrativo.set(+$event)" name="timerAdministrativo"
+          class="w-full border rounded-[10px] px-4 py-3.5 text-[18px] font-semibold text-[#101828] focus:outline-none"
+          [class.border-[#e7000b]]="errores().timerAdministrativo"
+          [class.focus:border-[#e7000b]]="errores().timerAdministrativo"
+          [class.border-[#d1d5dc]]="!errores().timerAdministrativo"
+          [class.focus:border-brand]="!errores().timerAdministrativo" />
+        @if (errores().timerAdministrativo) {
+          <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().timerAdministrativo }}</p>
+        } @else {
+          <p class="text-[#6a7282] text-[12px] mt-1">Tiempo máximo para gestión interna del servicio</p>
+        }
+      </div>
+      <div>
+        <label class="text-[#364153] text-[13px] font-semibold mb-1.5 block">Timer Cliente (min)</label>
+        <input type="number" [ngModel]="timerCliente()" (ngModelChange)="timerCliente.set(+$event)" name="timerCliente"
+          class="w-full border rounded-[10px] px-4 py-3.5 text-[18px] font-semibold text-[#101828] focus:outline-none"
+          [class.border-[#e7000b]]="errores().timerCliente"
+          [class.focus:border-[#e7000b]]="errores().timerCliente"
+          [class.border-[#d1d5dc]]="!errores().timerCliente"
+          [class.focus:border-brand]="!errores().timerCliente" />
+        @if (errores().timerCliente) {
+          <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().timerCliente }}</p>
+        } @else {
+          <p class="text-[#6a7282] text-[12px] mt-1">Tiempo máximo de espera visible para el cliente</p>
+        }
+      </div>
+      <div>
+        <label class="text-[#364153] text-[13px] font-semibold mb-1.5 block">Tolerancia (min)</label>
+        <input type="number" [ngModel]="tiempoTolerancia()" (ngModelChange)="tiempoTolerancia.set(+$event)" name="tiempoTolerancia"
+          class="w-full border rounded-[10px] px-4 py-3.5 text-[18px] font-semibold text-[#101828] focus:outline-none"
+          [class.border-[#e7000b]]="errores().tiempoTolerancia"
+          [class.focus:border-[#e7000b]]="errores().tiempoTolerancia"
+          [class.border-[#d1d5dc]]="!errores().tiempoTolerancia"
+          [class.focus:border-brand]="!errores().tiempoTolerancia" />
+        @if (errores().tiempoTolerancia) {
+          <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().tiempoTolerancia }}</p>
+        } @else {
+          <p class="text-[#6a7282] text-[12px] mt-1">Margen de minutos para redondeo de horarios</p>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Sección 3: Duración y Distancia de Servicios -->
+  <div class="bg-white border border-[#e5e7eb] rounded-[14px] shadow-sm p-6 flex flex-col gap-5">
+    <div class="flex items-center gap-3 pb-4 border-b border-[#f3f4f6]">
+      <div class="size-9 rounded-[10px] bg-[#f0fdf4] flex items-center justify-center flex-shrink-0">
+        <lucide-angular [img]="RouteIcon" class="size-5" color="#15803d" [strokeWidth]="1.5" />
+      </div>
+      <div>
+        <h3 class="text-[#101828] text-[15px] font-semibold">Duración y Distancia de Servicios</h3>
+        <p class="text-[#6a7282] text-[12px]">Parámetros para el cálculo del tiempo operativo por servicio</p>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div>
+        <label class="text-[#364153] text-[13px] font-semibold mb-1.5 block">Umbral Larga Distancia (km)</label>
+        <input type="number" [ngModel]="umbralLargaDistancia()" (ngModelChange)="umbralLargaDistancia.set(+$event)" name="umbralLargaDistancia"
+          class="w-full border rounded-[10px] px-4 py-3.5 text-[18px] font-semibold text-[#101828] focus:outline-none"
+          [class.border-[#e7000b]]="errores().umbralLargaDistancia"
+          [class.focus:border-[#e7000b]]="errores().umbralLargaDistancia"
+          [class.border-[#d1d5dc]]="!errores().umbralLargaDistancia"
+          [class.focus:border-brand]="!errores().umbralLargaDistancia" />
+        @if (errores().umbralLargaDistancia) {
+          <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().umbralLargaDistancia }}</p>
+        } @else {
+          <p class="text-[#6a7282] text-[12px] mt-1">A partir de este valor se aplica tiempo de retorno</p>
+        }
+      </div>
+      <div>
+        <label class="text-[#364153] text-[13px] font-semibold mb-1.5 block">Margen de Maniobra (min)</label>
+        <input type="number" [ngModel]="tiempoMargenManiobra()" (ngModelChange)="tiempoMargenManiobra.set(+$event)" name="tiempoMargenManiobra"
+          class="w-full border rounded-[10px] px-4 py-3.5 text-[18px] font-semibold text-[#101828] focus:outline-none"
+          [class.border-[#e7000b]]="errores().tiempoMargenManiobra"
+          [class.focus:border-[#e7000b]]="errores().tiempoMargenManiobra"
+          [class.border-[#d1d5dc]]="!errores().tiempoMargenManiobra"
+          [class.focus:border-brand]="!errores().tiempoMargenManiobra" />
+        @if (errores().tiempoMargenManiobra) {
+          <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().tiempoMargenManiobra }}</p>
+        } @else {
+          <p class="text-[#6a7282] text-[12px] mt-1">Minutos adicionales para carga y descarga</p>
+        }
+      </div>
+      <div>
+        <label class="text-[#364153] text-[13px] font-semibold mb-1.5 block">Tiempo de Retorno Base (min)</label>
+        <input type="number" [ngModel]="tiempoRetornoBase()" (ngModelChange)="tiempoRetornoBase.set(+$event)" name="tiempoRetornoBase"
+          class="w-full border rounded-[10px] px-4 py-3.5 text-[18px] font-semibold text-[#101828] focus:outline-none"
+          [class.border-[#e7000b]]="errores().tiempoRetornoBase"
+          [class.focus:border-[#e7000b]]="errores().tiempoRetornoBase"
+          [class.border-[#d1d5dc]]="!errores().tiempoRetornoBase"
+          [class.focus:border-brand]="!errores().tiempoRetornoBase" />
+        @if (errores().tiempoRetornoBase) {
+          <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().tiempoRetornoBase }}</p>
+        } @else {
+          <p class="text-[#6a7282] text-[12px] mt-1">Minutos de reposicionamiento en viajes cortos</p>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Sección 4: Proximidad de Unidades -->
+  <div class="bg-white border border-[#e5e7eb] rounded-[14px] shadow-sm p-6 flex flex-col gap-5">
+    <div class="flex items-center gap-3 pb-4 border-b border-[#f3f4f6]">
+      <div class="size-9 rounded-[10px] bg-[#faf5ff] flex items-center justify-center flex-shrink-0">
+        <lucide-angular [img]="NavigationIcon" class="size-5" color="#7e22ce" [strokeWidth]="1.5" />
+      </div>
+      <div>
+        <h3 class="text-[#101828] text-[15px] font-semibold">Proximidad de Unidades</h3>
+        <p class="text-[#6a7282] text-[12px]">Umbrales para clasificar la cercanía de {{ 'unidades' | term:'lower' }} al punto de atención</p>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div>
+        <label class="text-[#364153] text-[13px] font-semibold mb-1.5 block">Minutos Cerca</label>
+        <input type="number" [ngModel]="minutosCerca()" (ngModelChange)="minutosCerca.set(+$event)" name="minutosCerca"
+          class="w-full border rounded-[10px] px-4 py-3.5 text-[18px] font-semibold text-[#101828] focus:outline-none"
+          [class.border-[#e7000b]]="errores().minutosCerca"
+          [class.focus:border-[#e7000b]]="errores().minutosCerca"
+          [class.border-[#d1d5dc]]="!errores().minutosCerca"
+          [class.focus:border-brand]="!errores().minutosCerca" />
+        @if (errores().minutosCerca) {
+          <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().minutosCerca }}</p>
+        } @else {
+          <p class="text-[#6a7282] text-[12px] mt-1">Tiempo para clasificar una {{ 'unidad' | term:'lower' }} como "Cerca"</p>
+        }
+      </div>
+      <div>
+        <label class="text-[#364153] text-[13px] font-semibold mb-1.5 block">Minutos Medio</label>
+        <input type="number" [ngModel]="minutosMedio()" (ngModelChange)="minutosMedio.set(+$event)" name="minutosMedio"
+          class="w-full border rounded-[10px] px-4 py-3.5 text-[18px] font-semibold text-[#101828] focus:outline-none"
+          [class.border-[#e7000b]]="errores().minutosMedio"
+          [class.focus:border-[#e7000b]]="errores().minutosMedio"
+          [class.border-[#d1d5dc]]="!errores().minutosMedio"
+          [class.focus:border-brand]="!errores().minutosMedio" />
+        @if (errores().minutosMedio) {
+          <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().minutosMedio }}</p>
+        } @else {
+          <p class="text-[#6a7282] text-[12px] mt-1">Tiempo para clasificar una {{ 'unidad' | term:'lower' }} como "Medio"</p>
+        }
+      </div>
+      <div>
+        <label class="text-[#364153] text-[13px] font-semibold mb-1.5 block">Metros de Cercanía</label>
+        <input type="number" [ngModel]="metrosCercania()" (ngModelChange)="metrosCercania.set(+$event)" name="metrosCercania"
+          class="w-full border rounded-[10px] px-4 py-3.5 text-[18px] font-semibold text-[#101828] focus:outline-none"
+          [class.border-[#e7000b]]="errores().metrosCercania"
+          [class.focus:border-[#e7000b]]="errores().metrosCercania"
+          [class.border-[#d1d5dc]]="!errores().metrosCercania"
+          [class.focus:border-brand]="!errores().metrosCercania" />
+        @if (errores().metrosCercania) {
+          <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().metrosCercania }}</p>
+        } @else {
+          <p class="text-[#6a7282] text-[12px] mt-1">Radio en metros de cercanía al punto destino de la {{ 'unidad' | term:'lower' }}</p>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Sección 5: Ubicación de Referencia -->
+  <div class="bg-white border border-[#e5e7eb] rounded-[14px] shadow-sm p-6 flex flex-col gap-5">
+    <div class="flex items-center gap-3 pb-4 border-b border-[#f3f4f6]">
+      <div class="size-9 rounded-[10px] bg-[#fff1f2] flex items-center justify-center flex-shrink-0">
+        <lucide-angular [img]="MapPinIcon" class="size-5" color="#be123c" [strokeWidth]="1.5" />
+      </div>
+      <div>
+        <h3 class="text-[#101828] text-[15px] font-semibold">Ubicación de Referencia</h3>
+        <p class="text-[#6a7282] text-[12px]">Coordenadas del centro de operaciones para el cálculo de distancias</p>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+      <div>
+        <label class="text-[#364153] text-[13px] font-semibold mb-1.5 block">Latitud</label>
+        <input type="text" [ngModel]="coordLatMaps()" (ngModelChange)="coordLatMaps.set($event)" name="coordLatMaps"
+          class="w-full border rounded-[10px] px-4 py-3.5 text-[18px] font-semibold text-[#101828] focus:outline-none"
+          [class.border-[#e7000b]]="errores().coordLatMaps"
+          [class.focus:border-[#e7000b]]="errores().coordLatMaps"
+          [class.border-[#d1d5dc]]="!errores().coordLatMaps"
+          [class.focus:border-brand]="!errores().coordLatMaps" />
+        @if (errores().coordLatMaps) {
+          <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().coordLatMaps }}</p>
+        } @else {
+          <p class="text-[#6a7282] text-[12px] mt-1">Coordenada de latitud en grados decimales</p>
+        }
+      </div>
+      <div>
+        <label class="text-[#364153] text-[13px] font-semibold mb-1.5 block">Longitud</label>
+        <input type="text" [ngModel]="coordLonMaps()" (ngModelChange)="coordLonMaps.set($event)" name="coordLonMaps"
+          class="w-full border rounded-[10px] px-4 py-3.5 text-[18px] font-semibold text-[#101828] focus:outline-none"
+          [class.border-[#e7000b]]="errores().coordLonMaps"
+          [class.focus:border-[#e7000b]]="errores().coordLonMaps"
+          [class.border-[#d1d5dc]]="!errores().coordLonMaps"
+          [class.focus:border-brand]="!errores().coordLonMaps" />
+        @if (errores().coordLonMaps) {
+          <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().coordLonMaps }}</p>
+        } @else {
+          <p class="text-[#6a7282] text-[12px] mt-1">Coordenada de longitud en grados decimales</p>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Resumen dinámico -->
+  <div class="bg-brand-50 border border-brand-200 rounded-[12px] p-5">
+    <div class="flex items-start gap-3">
+      <lucide-angular [img]="InfoIcon" class="size-5 flex-shrink-0 mt-0.5" color="#193cb8" [strokeWidth]="1.5" />
+      <div class="flex flex-col gap-1.5 min-w-0">
+        <p class="text-brand-900 text-[15px] font-semibold mb-0.5">Resumen de Configuración Activa</p>
+        <p class="text-brand-800 text-[13px]">
+          <strong>Horario:</strong> Sistema en zona <em>{{ zonaHoraria() || '—' }}</em>. Reservas habilitadas hasta {{ tiempoCorte() }} minutos desde medianoche.
+        </p>
+        <p class="text-brand-800 text-[13px]">
+          <strong>Temporizadores:</strong> Admin {{ timerAdministrativo() }} min &nbsp;·&nbsp; Cliente {{ timerCliente() }} min &nbsp;·&nbsp; Tolerancia {{ tiempoTolerancia() }} min.
+        </p>
+        <p class="text-brand-800 text-[13px]">
+          <strong>Duración:</strong> Servicios &gt; {{ umbralLargaDistancia() }} km aplican retorno. Maniobra +{{ tiempoMargenManiobra() }} min · Retorno base +{{ tiempoRetornoBase() }} min.
+        </p>
+        <p class="text-brand-800 text-[13px]">
+          <strong>Proximidad:</strong> Cerca ≤ {{ minutosCerca() }} min &nbsp;·&nbsp; Medio ≤ {{ minutosMedio() }} min &nbsp;·&nbsp; Radio {{ metrosCercania() }} m.
+        </p>
+        <p class="text-brand-800 text-[13px]">
+          <strong>Centro de operaciones:</strong> {{ coordLatMaps() }}, {{ coordLonMaps() }}.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Guardar -->
+  <div class="flex justify-end">
+    <button type="button" (click)="onGuardar()" [disabled]="guardando()"
+      class="flex items-center gap-2 bg-brand hover:bg-brand-hover disabled:opacity-60 disabled:cursor-not-allowed text-white text-[14px] font-semibold rounded-[10px] px-5 h-10 transition-colors cursor-pointer">
+      <lucide-angular [img]="SaveIcon" class="size-4" color="white" [strokeWidth]="1.5" />
+      {{ guardando() ? 'Guardando...' : 'Guardar Parámetros' }}
+    </button>
+  </div>
+</div>
+
+@if (showConfirm()) {
+  <app-mensaje-modal
+    tipo="advertencia"
+    titulo="Confirmar actualización"
+    mensaje="¿Desea guardar los cambios en los Parámetros Operativos? Esta acción afectará a todos los servicios del sistema."
+    [confirmable]="true"
+    labelCancelar="Cancelar"
+    labelConfirmar="Sí, guardar"
+    (cerrar)="showConfirm.set(false)"
+    (confirmar)="onConfirmarGuardar()" />
+}
+
+@if (showExito()) {
+  <app-exito-modal
+    titulo="¡Parámetros Actualizados!"
+    [mensaje]="mensajeResultado()"
+    labelCerrar="Aceptar"
+    (cerrar)="showExito.set(false)" />
+}
+
+@if (errorEstado()) {
+  <app-mensaje-modal
+    [tipo]="errorEstado()!.tipo"
+    [titulo]="errorEstado()!.titulo"
+    [mensaje]="errorEstado()!.mensaje"
+    (cerrar)="errorEstado.set(null)" />
+}

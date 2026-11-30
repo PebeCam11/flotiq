@@ -1,0 +1,272 @@
+<div class="p-4 md:p-8 flex flex-col gap-6 bg-[#f9fafb] min-h-full">
+
+  <!-- Header -->
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <h1 class="text-[#101828] text-[30px] font-bold">Gestión de Usuarios</h1>
+      <p class="text-[#4a5565] text-[14px] mt-0.5">Administración de accesos al panel de control</p>
+    </div>
+    <button type="button" (click)="showNuevo.set(true)"
+      class="flex items-center gap-2 bg-brand text-white text-[14px] font-semibold rounded-[10px] px-4 h-10 hover:bg-brand-hover transition-colors cursor-pointer">
+      <lucide-angular [img]="PlusIcon" class="size-4" color="white" [strokeWidth]="1.5" />
+      Nuevo Usuario
+    </button>
+  </div>
+
+  <!-- Stats -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="bg-white border border-[#e5e7eb] rounded-[14px] px-5 py-4 shadow-sm flex items-center justify-between">
+      <div>
+        <p class="text-[#6a7282] text-[13px]">Total Usuarios</p>
+        <p class="text-[#101828] text-[32px] font-bold leading-none mt-1">{{ totalUsuarios() }}</p>
+      </div>
+      <div class="size-12 bg-brand-50 rounded-[12px] flex items-center justify-center">
+        <lucide-angular [img]="UsersIcon" class="size-6" color="var(--brand-primary)" [strokeWidth]="1.5" />
+      </div>
+    </div>
+    <div class="bg-white border border-[#e5e7eb] rounded-[14px] px-5 py-4 shadow-sm flex items-center justify-between">
+      <div>
+        <p class="text-[#6a7282] text-[13px]">Administradores</p>
+        <p class="text-[#9810fa] text-[32px] font-bold leading-none mt-1">{{ administradores() }}</p>
+      </div>
+      <div class="size-12 bg-[#faf5ff] rounded-[12px] flex items-center justify-center">
+        <lucide-angular [img]="ShieldIcon" class="size-6" color="#9810fa" [strokeWidth]="1.5" />
+      </div>
+    </div>
+    <div class="bg-white border border-[#e5e7eb] rounded-[14px] px-5 py-4 shadow-sm flex items-center justify-between">
+      <div>
+        <p class="text-[#6a7282] text-[13px]">Staff Operativo</p>
+        <p class="text-[#00a63e] text-[32px] font-bold leading-none mt-1">{{ staffOperativo() }}</p>
+      </div>
+      <div class="size-12 bg-[#f0fdf4] rounded-[12px] flex items-center justify-center">
+        <lucide-angular [img]="UserCogIcon" class="size-6" color="#00a63e" [strokeWidth]="1.5" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="bg-white border border-[#e5e7eb] rounded-[14px] shadow-sm overflow-hidden">
+
+    <!-- Filtros -->
+    <div class="flex flex-wrap items-center gap-2.5 px-5 py-4 border-b border-[#e5e7eb]">
+
+      <!-- ID -->
+      <input type="text" inputmode="numeric" [ngModel]="busquedaId()" (ngModelChange)="setBusquedaId($event)" name="busquedaId"
+        placeholder="ID"
+        class="w-20 border border-[#d1d5dc] rounded-[10px] px-3 py-2 text-[14px] text-[#101828] placeholder:text-[#9ca3af] focus:outline-none focus:border-brand" />
+
+      <!-- Nombre -->
+      <div class="relative">
+        <lucide-angular [img]="SearchIcon" class="size-4 absolute left-3 top-1/2 -translate-y-1/2" color="#9ca3af" [strokeWidth]="1.5" />
+        <input type="text" [ngModel]="busquedaNombre()" (ngModelChange)="setBusquedaNombre($event)" name="busquedaNombre"
+          placeholder="Nombre Completo"
+          class="w-100 border border-[#d1d5dc] rounded-[10px] pl-9 pr-3 py-2 text-[14px] text-[#101828] placeholder:text-[#9ca3af] focus:outline-none focus:border-brand" />
+      </div>
+
+      <!-- Correo -->
+      <div class="relative">
+        <lucide-angular [img]="MailIcon" class="size-4 absolute left-3 top-1/2 -translate-y-1/2" color="#9ca3af" [strokeWidth]="1.5" />
+        <input type="text" [ngModel]="busquedaCorreo()" (ngModelChange)="setBusquedaCorreo($event)" name="busquedaCorreo"
+          placeholder="Correo..."
+          class="w-100 border border-[#d1d5dc] rounded-[10px] pl-9 pr-3 py-2 text-[14px] text-[#101828] placeholder:text-[#9ca3af] focus:outline-none focus:border-brand" />
+      </div>
+
+      <!-- Rol -->
+      <select [ngModel]="filtroRol()" (ngModelChange)="setFiltroRol($event)" name="filtroRol"
+        class="border border-[#d1d5dc] rounded-[10px] px-3 py-2 text-[14px] text-[#101828] focus:outline-none focus:border-brand bg-white cursor-pointer">
+        <option value="">Todos los roles</option>
+        <option value="ADMINISTRADOR">Administrador</option>
+        <option value="STAFF">Staff</option>
+      </select>
+
+      <!-- Estado -->
+      <div class="flex items-center gap-1 bg-[#f9fafb] border border-[#e5e7eb] rounded-[10px] p-1">
+        @for (f of filtros; track f) {
+          <button type="button" (click)="setFiltroEstado(f)"
+            class="px-4 h-8 rounded-[8px] text-[13px] font-semibold transition-colors cursor-pointer"
+            [class.bg-brand]="filtroEstado() === f"
+            [class.text-white]="filtroEstado() === f"
+            [class.text-[#6a7282]]="filtroEstado() !== f">
+            {{ f }}
+          </button>
+        }
+      </div>
+
+      <!-- Limpiar filtros -->
+      @if (hasFiltros()) {
+        <button type="button" (click)="limpiarFiltros()"
+          class="flex items-center gap-1.5 px-3 py-2 text-[13px] font-medium text-[#e7000b] border border-[#fecaca] bg-[#fff5f5] rounded-[10px] hover:bg-[#fef2f2] transition-colors cursor-pointer">
+          <lucide-angular [img]="XIcon" class="size-3.5" color="#e7000b" [strokeWidth]="2" />
+          Limpiar Filtros
+        </button>
+      }
+
+      <!-- Actualizar -->
+      <button type="button" (click)="cargarUsuarios()" [disabled]="cargando()"
+        class="ml-auto flex items-center gap-1.5 px-3 py-2 text-[13px] font-medium text-[#364153] border border-[#e5e7eb] bg-white rounded-[10px] hover:bg-[#f3f4f6] disabled:opacity-50 transition-colors cursor-pointer">
+        <lucide-angular [img]="RefreshCwIcon" class="size-3.5" color="#364153" [strokeWidth]="1.5" />
+        Actualizar
+      </button>
+
+    </div>
+
+    
+
+    <div class="overflow-x-auto">
+
+      <!-- Table header -->
+      <div class="grid grid-cols-[0.7fr_1.8fr_1fr_1fr_0.7fr] gap-3 bg-[#f9fafb] border-b border-[#e5e7eb] px-5 py-2.5 min-w-[580px]">
+        @for (col of ['ID / NOMBRE', 'CORREO ELECTRÓNICO', 'ROL', 'FECHA DE CREACIÓN', 'ACCIONES']; track col) {
+          <span class="text-[#6a7282] text-[11px] font-bold uppercase tracking-wider">{{ col }}</span>
+        }
+      </div>
+
+      <!-- Loading skeleton -->
+      @if (cargando()) {
+        <div class="py-10 flex items-center justify-center">
+          <div class="size-6 border-2 border-brand border-t-transparent rounded-full animate-spin"></div>
+        </div>
+      }
+
+      <!-- Empty state -->
+      @if (!cargando() && usuarios().length === 0) {
+        <div class="py-12 flex flex-col items-center gap-2 text-[#9ca3af]">
+          <lucide-angular [img]="UserCogIcon" class="size-8" color="#d1d5dc" [strokeWidth]="1" />
+          <p class="text-[14px]">No se encontraron usuarios</p>
+        </div>
+      }
+
+      <!-- Rows -->
+      @if (!cargando()) {
+        @for (u of usuarios(); track u.id) {
+          <div class="grid grid-cols-[0.7fr_1.8fr_1fr_1fr_0.7fr] gap-3 items-center px-5 py-4 border-b border-[#f3f4f6] last:border-0 hover:bg-[#fafafa] transition-colors min-w-[580px]">
+
+            <!-- ID / NOMBRE -->
+            <div>
+              <p class="text-[#101828] text-[13px] font-bold font-mono">{{ u.id }}</p>
+              <p class="text-[#4a5565] text-[13px]">{{ u.nombres }} {{ u.apellidos }}</p>
+            </div>
+
+            <!-- CORREO -->
+            <div class="flex items-center gap-2 min-w-0">
+              <lucide-angular [img]="MailIcon" class="size-4 shrink-0" color="#9ca3af" [strokeWidth]="1.5" />
+              <p class="text-[#364153] text-[13px] truncate">{{ u.correo }}</p>
+            </div>
+
+            <!-- ROL -->
+            <span class="inline-flex items-center rounded-full px-3 py-1 text-[12px] font-semibold w-fit"
+              [class]="rolClass(u.rol)">
+              {{ u.rol }}
+            </span>
+
+            <!-- FECHA CREACIÓN -->
+            <p class="text-[#4a5565] text-[13px]">{{ u.fechaCreacionFormat }}</p>
+
+            <!-- ACCIONES -->
+            <div class="flex items-center gap-1">
+              @if (u.estado === 'ACTIVO') {
+                <button type="button" (click)="usuarioEditar.set(u)" [disabled]="loadingEstado()"
+                  class="size-8 flex items-center justify-center rounded-lg hover:bg-brand-50 transition-colors cursor-pointer disabled:opacity-50"
+                  title="Editar">
+                  <lucide-angular [img]="PencilIcon" class="size-4" color="var(--brand-primary)" [strokeWidth]="1.5" />
+                </button>
+                <button type="button" (click)="onCambiarEstado(u)" [disabled]="loadingEstado()"
+                  class="size-8 flex items-center justify-center rounded-lg hover:bg-[#fef2f2] transition-colors cursor-pointer disabled:opacity-50"
+                  title="Dar de baja">
+                  <lucide-angular [img]="Trash2Icon" class="size-4" color="#e7000b" [strokeWidth]="1.5" />
+                </button>
+              } @else {
+                <button type="button" (click)="onCambiarEstado(u)" [disabled]="loadingEstado()"
+                  class="size-8 flex items-center justify-center rounded-lg hover:bg-[#f0fdf4] transition-colors cursor-pointer disabled:opacity-50"
+                  title="Reactivar">
+                  <lucide-angular [img]="RotateCcwIcon" class="size-4" color="#008236" [strokeWidth]="1.5" />
+                </button>
+              }
+            </div>
+
+          </div>
+        }
+      }
+
+    </div>
+
+
+    <!-- Paginación -->
+    @if (totalPaginas() > 1) {
+      <div class="flex items-center justify-between px-5 py-4 border-t border-[#e5e7eb]">
+        <span class="text-[#6a7282] text-[13px]">
+          Mostrando {{ rangoMostrado() }} de {{ totalRegistros() }} usuarios
+        </span>
+        <div class="flex items-center gap-1">
+          <button type="button" (click)="cambiarPagina(paginaActual() - 1)"
+            [disabled]="paginaActual() === 1"
+            class="size-8 flex items-center justify-center rounded-[8px] border border-[#e5e7eb] disabled:opacity-40 hover:bg-[#f3f4f6] transition-colors cursor-pointer">
+            <lucide-angular [img]="ChevronLeftIcon" class="size-4" color="#364153" [strokeWidth]="1.5" />
+          </button>
+          @for (p of paginas(); track p) {
+            <button type="button" (click)="cambiarPagina(p)"
+              class="size-8 flex items-center justify-center rounded-[8px] text-[13px] font-semibold border transition-colors cursor-pointer"
+              [class.bg-brand]="paginaActual() === p"
+              [class.text-white]="paginaActual() === p"
+              [class.border-brand]="paginaActual() === p"
+              [class.border-[#e5e7eb]]="paginaActual() !== p"
+              [class.text-[#364153]]="paginaActual() !== p">
+              {{ p }}
+            </button>
+          }
+          <button type="button" (click)="cambiarPagina(paginaActual() + 1)"
+            [disabled]="paginaActual() === totalPaginas()"
+            class="size-8 flex items-center justify-center rounded-[8px] border border-[#e5e7eb] disabled:opacity-40 hover:bg-[#f3f4f6] transition-colors cursor-pointer">
+            <lucide-angular [img]="ChevronRightIcon" class="size-4" color="#364153" [strokeWidth]="1.5" />
+          </button>
+        </div>
+      </div>
+    }
+
+  </div>
+</div>
+
+@if (showNuevo()) {
+  <app-nuevo-usuario
+    (guardar)="onNuevoUsuario()"
+    (cerrar)="showNuevo.set(false)" />
+}
+
+@if (usuarioEditar()) {
+  <app-editar-usuario
+    [usuario]="usuarioEditar()!"
+    (guardar)="onEditarUsuario()"
+    (cerrar)="usuarioEditar.set(null)" />
+}
+
+@if (exitoEstado()) {
+  <app-exito-modal
+    [titulo]="exitoEstado()!.titulo"
+    [mensaje]="exitoEstado()!.mensaje"
+    etiqueta="ID USUARIO"
+    [detalle]="exitoEstado()!.id"
+    labelCerrar="Aceptar"
+    (cerrar)="exitoEstado.set(null)" />
+}
+
+@if (showConfirmEstado() && usuarioEnConfirmacion()) {
+  <app-mensaje-modal
+    [tipo]="usuarioEnConfirmacion()!.estado === 'ACTIVO' ? 'advertencia' : 'info'"
+    [titulo]="usuarioEnConfirmacion()!.estado === 'ACTIVO' ? 'Desactivar usuario' : 'Reactivar usuario'"
+    [mensaje]="usuarioEnConfirmacion()!.estado === 'ACTIVO'
+      ? '¿Está seguro de que desea desactivar a ' + usuarioEnConfirmacion()!.nombres + ' ' + usuarioEnConfirmacion()!.apellidos + '?\nSu acceso al sistema quedará bloqueado.'
+      : '¿Está seguro de que desea reactivar a ' + usuarioEnConfirmacion()!.nombres + ' ' + usuarioEnConfirmacion()!.apellidos + '?\nRecuperará acceso al sistema.'"
+    [confirmable]="true"
+    labelCancelar="Cancelar"
+    [labelConfirmar]="usuarioEnConfirmacion()!.estado === 'ACTIVO' ? 'Sí, desactivar' : 'Sí, reactivar'"
+    (cerrar)="showConfirmEstado.set(false); usuarioEnConfirmacion.set(null)"
+    (confirmar)="confirmarCambioEstado()" />
+}
+
+@if (errorEstado()) {
+  <app-mensaje-modal
+    tipo="error"
+    [titulo]="errorEstado()!.titulo"
+    [mensaje]="errorEstado()!.mensaje"
+    (cerrar)="errorEstado.set(null)" />
+}

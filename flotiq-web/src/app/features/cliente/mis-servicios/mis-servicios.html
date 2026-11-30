@@ -1,0 +1,346 @@
+<div class="p-4 md:p-8">
+
+  <!-- Header -->
+  <div class="mb-6">
+    <h1 class="text-[30px] font-bold text-[#101828] leading-9">Gestión Integral de Servicios</h1>
+    <p class="text-[14px] text-[#6a7282] mt-1">Seguimiento operativo y financiero unificado</p>
+  </div>
+
+  <!-- KPIs -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+
+    <!-- Total -->
+    <div class="bg-white border border-[#e5e7eb] rounded-2xl shadow-sm p-5">
+      <div class="flex items-center justify-between mb-4">
+        <div class="bg-[#f3f4f6] rounded-[10px] size-8 flex items-center justify-center">
+          <lucide-angular [img]="CarIcon" class="size-4" color="#6a7282" [strokeWidth]="2" />
+        </div>
+        <span class="text-[11px] font-semibold text-[#99a1af] uppercase tracking-wider">Total</span>
+      </div>
+      <p class="text-[30px] font-bold text-[#101828] leading-9">{{ totalRegistros() }}</p>
+      <p class="text-[12px] text-[#6a7282] mt-1">Servicios registrados</p>
+    </div>
+
+    <!-- En Operación -->
+    <div class="bg-white border border-brand-200 rounded-2xl shadow-sm p-5">
+      <div class="flex items-center justify-between mb-4">
+        <div class="bg-brand-100 rounded-[10px] size-8 flex items-center justify-center">
+          <lucide-angular [img]="CarIcon" class="size-4" color="var(--brand-primary-hover)" [strokeWidth]="2" />
+        </div>
+        <span class="text-[11px] font-semibold text-brand-300 uppercase tracking-wider">En Operación</span>
+      </div>
+      <p class="text-[30px] font-bold text-brand-hover leading-9">{{ enOperacion() }}</p>
+      <p class="text-[12px] text-brand mt-1">Asignados + En Curso</p>
+    </div>
+
+    <!-- Pendiente -->
+    <div class="bg-white border border-[#fee685] rounded-2xl shadow-sm p-5">
+      <div class="flex items-center justify-between mb-4">
+        <div class="bg-[#fef3c6] rounded-[10px] size-8 flex items-center justify-center">
+          <lucide-angular [img]="FileTextIcon" class="size-4" color="#bb4d00" [strokeWidth]="2" />
+        </div>
+        <span class="text-[11px] font-semibold text-[#ffb900] uppercase tracking-wider">No pagado</span>
+      </div>
+      <p class="text-[30px] font-bold text-[#bb4d00] leading-9">{{ formatCosto(montoPendiente()) }}</p>
+      <p class="text-[12px] text-[#fe9a00] mt-1">Servicios no pagados</p>
+    </div>
+
+    <!-- Liquidado -->
+    <div class="rounded-2xl shadow-sm p-5" style="background: linear-gradient(154deg, var(--brand-primary-hover) 0%, var(--brand-primary) 100%)">
+      <div class="flex items-center justify-between mb-4">
+        <div class="bg-white/15 rounded-[10px] size-8 flex items-center justify-center">
+          <lucide-angular [img]="DollarSignIcon" class="size-4" color="white" [strokeWidth]="2" />
+        </div>
+        <span class="text-[11px] font-semibold text-brand-200 uppercase tracking-wider">Liquidado</span>
+      </div>
+      <p class="text-[30px] font-bold text-white leading-9">{{ formatCosto(montoLiquidado()) }}</p>
+      <p class="text-[12px] text-brand-200 mt-1">Servicios pagados</p>
+    </div>
+
+  </div>
+
+  <!-- Toolbar -->
+  <div class="flex flex-wrap items-center justify-end gap-3 mb-4">
+    <button type="button" (click)="cargar()" [disabled]="cargando()"
+      class="flex items-center gap-2 bg-white border border-[#d1d5dc] text-[#364153] h-10 px-4 rounded-[10px] text-[14px] font-semibold shadow-sm hover:bg-[#f9fafb] transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+      <lucide-angular [img]="RefreshCwIcon" class="size-4" [class.animate-spin]="cargando()" color="currentColor" [strokeWidth]="2" />
+      Actualizar
+    </button>
+    <button type="button" (click)="onExportarExcel()" [disabled]="exportando()"
+      class="flex items-center gap-2 bg-[#00a63e] text-white h-10 px-4 rounded-[10px] text-[14px] font-semibold shadow-sm hover:bg-[#008236] transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+      @if (exportando()) {
+        <div class="size-4 rounded-full border-2 border-white border-t-transparent animate-spin"></div>
+      } @else {
+        <lucide-angular [img]="DownloadIcon" class="size-4" color="white" [strokeWidth]="2" />
+      }
+      {{ exportando() ? 'Exportando...' : 'Exportar Reporte (.xlsx)' }}
+    </button>
+  </div>
+
+  <!-- Filtros -->
+  <div class="bg-white border border-[#e5e7eb] rounded-2xl shadow-sm mb-4 px-5 py-4">
+    <div class="grid grid-cols-4 gap-3">
+      <!-- ID -->
+      <div class="flex flex-col gap-1">
+        <label class="text-[11px] font-semibold text-[#6a7282] uppercase tracking-wider">ID</label>
+        <div class="relative">
+          <lucide-angular [img]="HashIcon" class="absolute left-3 top-1/2 -translate-y-1/2 size-4" color="#9ca3af" [strokeWidth]="2" />
+          <input
+            type="text"
+            inputmode="numeric"
+            placeholder="Ej. 123"
+            [ngModel]="filtroId()"
+            (ngModelChange)="onIdChange($event)"
+            name="filtroId"
+            class="w-full border border-[#d1d5dc] rounded-[10px] h-[38px] pl-9 pr-3 text-[13px] text-[#101828] placeholder-[rgba(10,10,10,0.4)] focus:outline-none focus:border-brand"
+          />
+        </div>
+      </div>
+      <!-- Dirección -->
+      <div class="flex flex-col gap-1">
+        <label class="text-[11px] font-semibold text-[#6a7282] uppercase tracking-wider">Dirección</label>
+        <div class="relative">
+          <lucide-angular [img]="MapPinIcon" class="absolute left-3 top-1/2 -translate-y-1/2 size-4" color="#9ca3af" [strokeWidth]="2" />
+          <input
+            type="text"
+            [placeholder]="('origen' | term) + ' o ' + ('destino' | term:'lower')"
+            [ngModel]="filtroDireccion()"
+            (ngModelChange)="onDireccionChange($event)"
+            name="filtroDireccion"
+            class="w-full border border-[#d1d5dc] rounded-[10px] h-[38px] pl-9 pr-3 text-[13px] text-[#101828] placeholder-[rgba(10,10,10,0.4)] focus:outline-none focus:border-brand"
+          />
+        </div>
+      </div>
+      <!-- Desde -->
+      <div class="flex flex-col gap-1">
+        <label class="text-[11px] font-semibold text-[#6a7282] uppercase tracking-wider">Desde</label>
+        <input
+          type="date"
+          [ngModel]="fechaDesde()"
+          (ngModelChange)="setFechaDesde($event)"
+          name="fechaDesde"
+          class="w-full border border-[#d1d5dc] rounded-[10px] h-[38px] px-3 text-[13px] text-[#101828] focus:outline-none focus:border-brand"
+        />
+      </div>
+      <!-- Hasta -->
+      <div class="flex flex-col gap-1">
+        <label class="text-[11px] font-semibold text-[#6a7282] uppercase tracking-wider">Hasta</label>
+        <input
+          type="date"
+          [ngModel]="fechaHasta()"
+          (ngModelChange)="setFechaHasta($event)"
+          name="fechaHasta"
+          class="w-full border border-[#d1d5dc] rounded-[10px] h-[38px] px-3 text-[13px] text-[#101828] focus:outline-none focus:border-brand"
+        />
+      </div>
+    </div>
+
+    <!-- Filtros de estado -->
+    <div class="flex items-center gap-3 mt-3 pt-3 border-t border-[#f3f4f6]">
+
+      <!-- Est. Operativo -->
+      <span class="text-[11px] font-semibold text-[#6a7282] uppercase tracking-wider shrink-0">Est. Operativo</span>
+      <div class="flex gap-1">
+        @for (f of filtrosOp; track f) {
+          <button type="button" (click)="setFiltroOp(f)"
+            class="px-3 h-[28px] rounded-[8px] text-[12px] font-semibold transition-colors cursor-pointer"
+            [class.bg-brand]="filtroOp() === f"
+            [class.text-white]="filtroOp() === f"
+            [class.bg-[#f3f4f6]]="filtroOp() !== f"
+            [class.text-[#4a5565]]="filtroOp() !== f">
+            {{ estadoOpLabel(f) }}
+          </button>
+        }
+      </div>
+
+      <div class="w-px h-5 bg-[#e5e7eb] shrink-0"></div>
+
+      <!-- Est. Administrativo -->
+      <span class="text-[11px] font-semibold text-[#6a7282] uppercase tracking-wider shrink-0">Estado de pago</span>
+      <div class="flex gap-1">
+        @for (f of filtrosAdmin; track f) {
+          <button type="button" (click)="setFiltroAdmin(f)"
+            class="px-3 h-[28px] rounded-[8px] text-[12px] font-semibold transition-colors cursor-pointer"
+            [class.bg-brand]="filtroAdmin() === f"
+            [class.text-white]="filtroAdmin() === f"
+            [class.bg-[#f3f4f6]]="filtroAdmin() !== f"
+            [class.text-[#4a5565]]="filtroAdmin() !== f">
+            {{ estadoAdminLabel(f) }}
+          </button>
+        }
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Tabla -->
+  <div class="bg-white border border-[#e5e7eb] rounded-2xl shadow-sm overflow-hidden">
+
+    <!-- Contador + Paginación superior -->
+    <div class="flex items-center justify-between px-5 py-3 border-b border-[#f3f4f6]">
+      <p class="text-[12px] text-[#6a7282]">
+        Mostrando <span class="font-semibold text-[#364153]">{{ rangoMostrado() }}</span> de
+        <span class="font-semibold text-[#364153]">{{ totalRegistros() }}</span> servicios
+      </p>
+      @if (totalPaginas() > 1) {
+        <div class="flex items-center gap-1">
+          <button type="button" (click)="cambiarPagina(paginaActual() - 1)"
+            [disabled]="paginaActual() === 1"
+            class="size-8 flex items-center justify-center rounded-[8px] border border-[#e5e7eb] disabled:opacity-40 hover:bg-[#f3f4f6] transition-colors cursor-pointer">
+            <lucide-angular [img]="ChevronLeftIcon" class="size-4" color="#364153" [strokeWidth]="1.5" />
+          </button>
+          @for (p of paginas(); track p) {
+            <button type="button" (click)="cambiarPagina(p)"
+              class="size-8 flex items-center justify-center rounded-[8px] text-[13px] font-semibold border transition-colors cursor-pointer"
+              [class.bg-brand]="paginaActual() === p"
+              [class.text-white]="paginaActual() === p"
+              [class.border-brand]="paginaActual() === p"
+              [class.border-[#e5e7eb]]="paginaActual() !== p"
+              [class.text-[#364153]]="paginaActual() !== p">
+              {{ p }}
+            </button>
+          }
+          <button type="button" (click)="cambiarPagina(paginaActual() + 1)"
+            [disabled]="paginaActual() === totalPaginas()"
+            class="size-8 flex items-center justify-center rounded-[8px] border border-[#e5e7eb] disabled:opacity-40 hover:bg-[#f3f4f6] transition-colors cursor-pointer">
+            <lucide-angular [img]="ChevronRightIcon" class="size-4" color="#364153" [strokeWidth]="1.5" />
+          </button>
+        </div>
+      }
+    </div>
+
+    <div class="overflow-x-auto">
+    <!-- Header -->
+    <div class="grid bg-[#f9fafb] border-b border-[#e5e7eb] min-w-[900px]" style="grid-template-columns: 144px 1fr 142px 128px 144px 144px 80px">
+      @for (col of ['ID / Fecha', 'Trayecto', ('items' | term), 'Costo (' + empresa.moneda() + ')', 'Est. Operativo', 'Pago', 'Ver']; track col) {
+        <div class="px-5 py-3">
+          <span class="text-[11px] font-semibold text-[#6a7282] uppercase tracking-wider">{{ col }}</span>
+        </div>
+      }
+    </div>
+
+    <!-- Cargando -->
+    @if (cargando()) {
+      <div class="flex items-center justify-center py-16 min-w-[900px]">
+        <p class="text-[13px] text-[#6a7282]">Cargando...</p>
+      </div>
+    }
+
+    <!-- Filas -->
+    @if (!cargando()) {
+    @for (srv of datos(); track srv.id) {
+      <div
+        class="grid border-b border-[#f3f4f6] hover:bg-[#fafafa] transition-colors min-w-[900px]"
+        style="grid-template-columns: 144px 1fr 142px 128px 144px 144px 80px; min-height: 71px"
+      >
+        <!-- ID / Fecha -->
+        <div class="px-5 py-4">
+          <p class="font-semibold text-[#101828] text-[14px] font-mono">{{ srv.id }}</p>
+          <p class="text-[12px] text-[#6a7282] mt-1">{{ srv.fechaHoraFormateada }}</p>
+        </div>
+
+        <!-- Trayecto -->
+        <div class="px-5 py-4 flex flex-col gap-1 justify-center">
+          <div class="flex items-center gap-2">
+            <div class="bg-[#00c950] rounded-full size-[6px] shrink-0"></div>
+            <span class="text-[12px] text-[#364153]">{{ srv.direccionOrigen }}</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="bg-[#fb2c36] rounded-full size-[6px] shrink-0"></div>
+            <span class="text-[12px] text-[#364153]">{{ srv.direccionDestino }}</span>
+          </div>
+        </div>
+
+        <!-- Ítems -->
+        <div class="px-5 py-4 flex items-center">
+          <div class="flex items-center gap-2 bg-[#f3f4f6] border border-[#e5e7eb] rounded-full px-3 h-[26px]">
+            <lucide-angular [img]="CarIcon" class="size-3" color="#364153" [strokeWidth]="2" />
+            <span class="text-[12px] font-semibold text-[#364153]">{{ itemsLabel(srv.cantidadItems) }}</span>
+          </div>
+        </div>
+
+        <!-- Costo -->
+        <div class="px-5 py-4 flex items-center justify-end">
+          <span class="text-[14px] font-semibold text-[#101828]">{{ formatCosto(srv.costo) }}</span>
+        </div>
+
+        <!-- Est. Operativo -->
+        <div class="px-5 py-4 flex items-center">
+          <div class="flex items-center gap-2">
+            <div class="rounded-full size-2 shrink-0" [style.background-color]="estadoOpDotColor(srv.estadoOperacion)"></div>
+            <span class="text-[14px] font-medium" [class]="estadoOpClass(srv.estadoOperacion)">{{ estadoOpLabel(srv.estadoOperacion) }}</span>
+          </div>
+        </div>
+
+        <!-- Estado de pago -->
+        <div class="px-5 py-4 flex items-center">
+          @if (srv.estadoOperacion === 'CANCELADO') {
+            <span class="text-[12px] text-[#9ca3af]">N/A</span>
+          } @else {
+            @let s = estadoAdminClass(srv.estadoAdministrativo);
+            <div
+              class="rounded-full px-3 h-[26px] flex items-center border text-[12px] font-semibold whitespace-nowrap"
+              [style.background-color]="s.bg"
+              [style.border-color]="s.border"
+              [style.color]="s.text"
+            >{{ estadoAdminLabel(srv.estadoAdministrativo) }}</div>
+          }
+        </div>
+
+        <!-- Ver -->
+        <div class="px-5 py-4 flex items-center justify-center">
+          <button
+            (click)="verDetalle(srv.id)"
+            class="bg-white border border-[#e5e7eb] rounded-[10px] size-8 flex items-center justify-center hover:border-brand hover:bg-brand-50 transition-colors cursor-pointer"
+          >
+            <lucide-angular [img]="EyeIcon" class="size-4" color="#6a7282" [strokeWidth]="2" />
+          </button>
+        </div>
+      </div>
+    } @empty {
+      <div class="flex flex-col items-center justify-center py-16 gap-3 min-w-[900px]">
+        <lucide-angular [img]="FileTextIcon" class="size-10" color="#d1d5dc" [strokeWidth]="1.5" />
+        <p class="text-[14px] font-semibold text-[#6a7282]">Sin servicios disponibles</p>
+        <p class="text-[13px] text-[#9ca3af]">No se encontraron servicios con los filtros aplicados.</p>
+      </div>
+    }
+
+    <!-- Footer totales -->
+    <div class="bg-[#f9fafb] border-t border-[#e5e7eb] min-w-[900px]">
+      <!-- Total liquidado -->
+      <div class="grid border-b border-[#f3f4f6]" style="grid-template-columns: 1fr 128px 1fr; min-height: 49px">
+        <div class="flex items-center justify-end gap-3 px-5">
+          <div class="bg-[#00c950] rounded-full size-2"></div>
+          <span class="text-[11px] font-semibold text-[#4a5565] uppercase tracking-wider">Total Liquidado</span>
+        </div>
+        <div class="flex items-center justify-end px-5">
+          <span class="text-[16px] font-bold text-[#00a63e]">{{ formatCosto(montoLiquidado()) }}</span>
+        </div>
+        <div></div>
+      </div>
+      <!-- Total pendiente -->
+      <div class="grid" style="grid-template-columns: 1fr 128px 1fr; min-height: 49px">
+        <div class="flex items-center justify-end gap-3 px-5">
+          <div class="bg-[#fe9a00] rounded-full size-2"></div>
+          <span class="text-[11px] font-semibold text-[#4a5565] uppercase tracking-wider">Total No pagado</span>
+        </div>
+        <div class="flex items-center justify-end px-5">
+          <span class="text-[16px] font-bold text-[#e17100]">{{ formatCosto(montoPendiente()) }}</span>
+        </div>
+        <div></div>
+      </div>
+    </div>
+    }
+    </div>
+
+
+  </div>
+</div>
+
+@if (showDetalle()) {
+  <app-detalle-servicio
+    [detalle]="detalle()"
+    [cargando]="detalleLoading()"
+    (cerrar)="cerrarDetalle()"
+    (pagoRegistrado)="onPagoRegistrado($event)" />
+}

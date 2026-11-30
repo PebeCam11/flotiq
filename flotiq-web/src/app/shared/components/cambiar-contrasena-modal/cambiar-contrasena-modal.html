@@ -1,0 +1,132 @@
+<div class="fixed inset-0 bg-black/40 z-[60] flex items-center justify-center p-4"
+  (mousedown)="onFondoMouseDown($event)" (click)="onFondoClick($event)">
+  <div class="bg-white rounded-[16px] shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden"
+    role="dialog" aria-modal="true" aria-labelledby="cambiar-contrasena-titulo">
+
+    <!-- Header -->
+    <div class="flex items-center justify-between px-5 py-4 bg-brand-50 border-b border-brand-200 shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="size-9 rounded-[10px] flex items-center justify-center bg-brand-100 border border-brand-200 shrink-0">
+          <lucide-angular [img]="KeyIcon" class="size-5" color="var(--brand-primary)" [strokeWidth]="1.5" />
+        </div>
+        <div class="min-w-0">
+          <p id="cambiar-contrasena-titulo" class="text-[#101828] text-[15px] font-bold">Cambiar contraseña</p>
+          <p class="text-[#6a7282] text-[13px] truncate">Actualice la contraseña de su cuenta</p>
+        </div>
+      </div>
+      <button type="button" (click)="cerrar.emit()" aria-label="Cerrar"
+        class="size-7 rounded-[6px] flex items-center justify-center hover:bg-[#f3f4f6] transition-colors cursor-pointer">
+        <lucide-angular [img]="XIcon" class="size-4" color="#6a7282" [strokeWidth]="1.5" />
+      </button>
+    </div>
+
+    @if (exito()) {
+      <!-- Éxito -->
+      <div class="px-5 py-8 overflow-y-auto flex flex-col items-center text-center gap-3">
+        <div class="size-14 rounded-full bg-[#dcfce7] flex items-center justify-center">
+          <lucide-angular [img]="CheckIcon" class="size-8" color="#008236" [strokeWidth]="2" />
+        </div>
+        <p class="text-[#101828] text-[16px] font-semibold">{{ exito() }}</p>
+        <p class="text-[#6a7282] text-[13px]">Use la nueva contraseña la próxima vez que inicie sesión.</p>
+      </div>
+      <div class="px-5 py-4 border-t border-[#e5e7eb] flex justify-end shrink-0">
+        <button type="button" (click)="cerrar.emit()"
+          class="h-10 px-5 rounded-[10px] bg-brand text-on-brand hover:bg-brand-hover text-[14px] font-medium transition-colors cursor-pointer">
+          Aceptar
+        </button>
+      </div>
+    } @else {
+      <form class="flex flex-col min-h-0" (ngSubmit)="guardar()" novalidate>
+        <!-- Body -->
+        <div class="px-5 py-5 overflow-y-auto flex flex-col gap-4">
+
+          <!-- Actual -->
+          <div class="flex flex-col gap-1.5">
+            <label for="cc-actual" class="text-[13px] font-medium text-[#364153]">Contraseña actual</label>
+            <div class="relative">
+              <input id="cc-actual" name="actual" autocomplete="current-password"
+                [type]="verActual() ? 'text' : 'password'"
+                [ngModel]="actual()" (ngModelChange)="actual.set($event)"
+                class="w-full border rounded-[10px] h-11 pl-3 pr-11 text-[14px] text-[#101828] focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand"
+                [class.border-[#d1d5dc]]="!(intentado() && errorActual())"
+                [class.border-red-500]="intentado() && errorActual()" />
+              <button type="button" (click)="verActual.set(!verActual())"
+                [attr.aria-label]="verActual() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+                class="absolute right-1.5 top-1/2 -translate-y-1/2 size-8 rounded-[8px] flex items-center justify-center hover:bg-[#f3f4f6] cursor-pointer">
+                <lucide-angular [img]="verActual() ? EyeOffIcon : EyeIcon" class="size-4" color="#6a7282" [strokeWidth]="1.75" />
+              </button>
+            </div>
+            @if (intentado() && errorActual()) {
+              <p class="text-[12px] text-red-600">{{ errorActual() }}</p>
+            }
+          </div>
+
+          <!-- Nueva -->
+          <div class="flex flex-col gap-1.5">
+            <label for="cc-nueva" class="text-[13px] font-medium text-[#364153]">Nueva contraseña</label>
+            <div class="relative">
+              <input id="cc-nueva" name="nueva" autocomplete="new-password" maxlength="100"
+                [type]="verNueva() ? 'text' : 'password'"
+                [ngModel]="nueva()" (ngModelChange)="nueva.set($event)"
+                class="w-full border rounded-[10px] h-11 pl-3 pr-11 text-[14px] text-[#101828] focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand"
+                [class.border-[#d1d5dc]]="!(intentado() && errorNueva())"
+                [class.border-red-500]="intentado() && errorNueva()" />
+              <button type="button" (click)="verNueva.set(!verNueva())"
+                [attr.aria-label]="verNueva() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+                class="absolute right-1.5 top-1/2 -translate-y-1/2 size-8 rounded-[8px] flex items-center justify-center hover:bg-[#f3f4f6] cursor-pointer">
+                <lucide-angular [img]="verNueva() ? EyeOffIcon : EyeIcon" class="size-4" color="#6a7282" [strokeWidth]="1.75" />
+              </button>
+            </div>
+            <ul class="flex flex-wrap gap-x-3 gap-y-1 text-[12px]">
+              @for (r of reglas(); track r.texto) {
+                <li class="flex items-center gap-1" [class.text-[#008236]]="r.ok" [class.text-[#6a7282]]="!r.ok">
+                  <span aria-hidden="true">{{ r.ok ? '✓' : '•' }}</span>{{ r.texto }}
+                </li>
+              }
+            </ul>
+            @if (intentado() && errorNueva()) {
+              <p class="text-[12px] text-red-600">{{ errorNueva() }}</p>
+            }
+          </div>
+
+          <!-- Confirmar -->
+          <div class="flex flex-col gap-1.5">
+            <label for="cc-confirmar" class="text-[13px] font-medium text-[#364153]">Confirmar nueva contraseña</label>
+            <div class="relative">
+              <input id="cc-confirmar" name="confirmar" autocomplete="new-password" maxlength="100"
+                [type]="verConfirmar() ? 'text' : 'password'"
+                [ngModel]="confirmar()" (ngModelChange)="confirmar.set($event)"
+                class="w-full border rounded-[10px] h-11 pl-3 pr-11 text-[14px] text-[#101828] focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand"
+                [class.border-[#d1d5dc]]="!(intentado() && errorConfirmar())"
+                [class.border-red-500]="intentado() && errorConfirmar()" />
+              <button type="button" (click)="verConfirmar.set(!verConfirmar())"
+                [attr.aria-label]="verConfirmar() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+                class="absolute right-1.5 top-1/2 -translate-y-1/2 size-8 rounded-[8px] flex items-center justify-center hover:bg-[#f3f4f6] cursor-pointer">
+                <lucide-angular [img]="verConfirmar() ? EyeOffIcon : EyeIcon" class="size-4" color="#6a7282" [strokeWidth]="1.75" />
+              </button>
+            </div>
+            @if (intentado() && errorConfirmar()) {
+              <p class="text-[12px] text-red-600">{{ errorConfirmar() }}</p>
+            }
+          </div>
+
+          @if (error()) {
+            <p class="text-[13px] text-[#b91c1c] bg-[#fef2f2] border border-[#fecaca] rounded-[10px] px-3 py-2 whitespace-pre-line">{{ error() }}</p>
+          }
+        </div>
+
+        <!-- Footer -->
+        <div class="px-5 py-4 border-t border-[#e5e7eb] flex justify-end gap-2 shrink-0">
+          <button type="button" (click)="cerrar.emit()"
+            class="h-10 px-4 rounded-[10px] border border-[#d1d5dc] text-[#364153] hover:bg-[#f9fafb] text-[14px] font-medium transition-colors cursor-pointer">
+            Cancelar
+          </button>
+          <button type="submit" [disabled]="guardando()"
+            class="h-10 px-5 rounded-[10px] bg-brand text-on-brand hover:bg-brand-hover disabled:opacity-60 disabled:cursor-not-allowed text-[14px] font-medium transition-colors cursor-pointer">
+            {{ guardando() ? 'Guardando...' : 'Cambiar contraseña' }}
+          </button>
+        </div>
+      </form>
+    }
+  </div>
+</div>

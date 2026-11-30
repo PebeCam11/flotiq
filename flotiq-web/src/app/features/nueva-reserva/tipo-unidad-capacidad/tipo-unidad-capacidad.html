@@ -1,0 +1,88 @@
+<div class="bg-white border border-[#e5e7eb] rounded-[14px] shadow-sm p-6">
+
+  <!-- Section header -->
+  <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between mb-5">
+    <div class="flex items-center gap-3">
+      <div class="size-7 bg-brand rounded-full flex items-center justify-center shrink-0">
+        <span class="text-white text-[12px] font-bold">1</span>
+      </div>
+      <div>
+        <h2 class="text-[#101828] text-[18px] font-bold">Tipo de {{ 'unidad' | term:'lower' }} y capacidad</h2>
+        <p class="text-[#6a7282] text-[13px]">Seleccione el tipo de {{ 'unidad' | term:'lower' }} que necesita el {{ 'servicio' | term:'lower' }}</p>
+      </div>
+    </div>
+    <span class="text-[#6a7282] text-[12px] font-medium shrink-0">Paso 1 de {{ totalPasos() }}</span>
+  </div>
+
+  @if (cargando()) {
+    <p class="text-[#6a7282] text-[13px] py-6 text-center">Cargando tipos de {{ 'unidad' | term:'lower' }}...</p>
+  } @else if (tipos().length === 0) {
+    <div class="bg-[#fffbeb] border border-[#fcd34d] rounded-[12px] px-4 py-3 text-[#92400e] text-[13px]">
+      No hay tipos de {{ 'unidad' | term:'lower' }} disponibles para reservar. Comuníquese con el administrador.
+    </div>
+  } @else {
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      @for (t of tipos(); track t.id) {
+        <button type="button" (click)="idTipoUnidadChange.emit(t.id)"
+          class="flex items-start gap-4 p-5 rounded-[14px] border-2 transition-all cursor-pointer text-left"
+          [class.border-brand]="idTipoUnidad() === t.id"
+          [class.bg-brand-50]="idTipoUnidad() === t.id"
+          [class.border-[#e5e7eb]]="idTipoUnidad() !== t.id"
+          [class.bg-white]="idTipoUnidad() !== t.id">
+          <div class="size-12 rounded-[10px] flex items-center justify-center shrink-0 transition-colors"
+            [class.bg-brand]="idTipoUnidad() === t.id"
+            [class.bg-[#f3f4f6]]="idTipoUnidad() !== t.id">
+            <lucide-angular [img]="iconoPorNombre(t.icono)" class="size-6"
+              [color]="idTipoUnidad() === t.id ? 'white' : '#6a7282'"
+              [strokeWidth]="1.5" />
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <p class="text-[#101828] text-[15px] font-bold">{{ t.nombre }}</p>
+              @if (idTipoUnidad() === t.id) {
+                <span class="bg-brand text-white text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0">Seleccionado</span>
+              }
+            </div>
+            <p class="text-brand text-[12px] font-semibold mb-1.5">Hasta {{ t.capacidadMaxima }} {{ t.unidadCapacidad }}</p>
+            @if (t.descripcion) {
+              <p class="text-[#6a7282] text-[12px] leading-relaxed">{{ t.descripcion }}</p>
+            }
+          </div>
+        </button>
+      }
+    </div>
+
+    <!-- Capacidad requerida -->
+    @if (tipoSel()) {
+      <div class="mt-4 pt-4 border-t border-[#e5e7eb]">
+        <label class="block text-[#364153] text-[13px] font-semibold mb-1.5">
+          Capacidad requerida ({{ tipoSel()!.unidadCapacidad }})
+        </label>
+        <div class="flex items-center gap-2">
+          <button type="button" (click)="setCapacidad(capacidadRequerida() - 1)" [disabled]="capacidadRequerida() <= 1"
+            class="size-10 flex items-center justify-center border border-[#d1d5dc] rounded-[10px] hover:bg-[#f9fafb] disabled:opacity-40 cursor-pointer">
+            <lucide-angular [img]="MinusIcon" class="size-4" color="#364153" [strokeWidth]="2" />
+          </button>
+          <input type="number" min="1" [max]="maximo()"
+            [ngModel]="capacidadRequerida()" (ngModelChange)="setCapacidad($event)" name="capacidadRequerida"
+            class="w-24 text-center border border-[#d1d5dc] rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none focus:border-brand" />
+          <button type="button" (click)="setCapacidad(capacidadRequerida() + 1)" [disabled]="capacidadRequerida() >= maximo()"
+            class="size-10 flex items-center justify-center border border-[#d1d5dc] rounded-[10px] hover:bg-[#f9fafb] disabled:opacity-40 cursor-pointer">
+            <lucide-angular [img]="PlusIcon" class="size-4" color="#364153" [strokeWidth]="2" />
+          </button>
+          <span class="text-[#4a5565] text-[14px]">{{ tipoSel()!.unidadCapacidad }}</span>
+        </div>
+        <p class="text-[#6a7282] text-[12px] mt-1.5">Mínimo 1, máximo {{ maximo() }} {{ tipoSel()!.unidadCapacidad }} por {{ 'servicio' | term:'lower' }}</p>
+      </div>
+    }
+  }
+
+  <!-- Navigation -->
+  <div class="flex justify-end mt-5 pt-4 border-t border-[#e5e7eb]">
+    <button type="button" (click)="siguiente.emit()" [disabled]="!tipoSel()"
+      class="w-full sm:w-auto px-8 bg-brand hover:bg-brand-hover disabled:opacity-50 disabled:cursor-not-allowed text-white text-[14px] font-semibold rounded-[10px] h-11 transition-colors cursor-pointer">
+      Siguiente
+    </button>
+  </div>
+
+</div>

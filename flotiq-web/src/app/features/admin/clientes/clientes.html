@@ -1,0 +1,317 @@
+<div class="p-4 md:p-8 flex flex-col gap-6 bg-[#f9fafb] min-h-full">
+
+  <!-- Header -->
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <h1 class="text-[#101828] text-[30px] font-bold">Gestión de {{ 'clientes' | term }}</h1>
+      <p class="text-[#4a5565] text-[14px] mt-0.5">Administración de empresas clientes y control de acceso IAM</p>
+    </div>
+    <button type="button" (click)="showNuevo.set(true)"
+      class="flex items-center gap-2 bg-brand text-white text-[14px] font-semibold rounded-[10px] px-4 h-10 hover:bg-brand-hover transition-colors cursor-pointer">
+      <lucide-angular [img]="PlusIcon" class="size-4" color="white" [strokeWidth]="1.5" />
+      Nuevo {{ 'cliente' | term:'lower' }}
+    </button>
+  </div>
+
+  <!-- Stats -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="bg-white border border-[#e5e7eb] rounded-[14px] px-5 py-4 shadow-sm flex items-center justify-between">
+      <div>
+        <p class="text-[#6a7282] text-[13px]">Total {{ 'clientes' | term:'lower' }}</p>
+        <p class="text-[#101828] text-[32px] font-bold leading-none mt-1">{{ totalRegistros() }}</p>
+      </div>
+      <div class="size-12 bg-brand-50 rounded-[12px] flex items-center justify-center">
+        <lucide-angular [img]="Building2Icon" class="size-6" color="var(--brand-primary)" [strokeWidth]="1.5" />
+      </div>
+    </div>
+    <div class="bg-white border border-[#e5e7eb] rounded-[14px] px-5 py-4 shadow-sm flex items-center justify-between">
+      <div>
+        <p class="text-[#6a7282] text-[13px]">{{ 'clientes' | term }} activos</p>
+        <p class="text-[#008236] text-[32px] font-bold leading-none mt-1">{{ totalActivos() }}</p>
+      </div>
+      <div class="size-12 bg-[#f0fdf4] rounded-[12px] flex items-center justify-center">
+        <lucide-angular [img]="CheckCircleIcon" class="size-6" color="#008236" [strokeWidth]="1.5" />
+      </div>
+    </div>
+    <div class="bg-white border border-[#e5e7eb] rounded-[14px] px-5 py-4 shadow-sm flex items-center justify-between">
+      <div>
+        <p class="text-[#6a7282] text-[13px]">{{ 'clientes' | term }} inactivos</p>
+        <p class="text-[#e7000b] text-[32px] font-bold leading-none mt-1">{{ totalInactivos() }}</p>
+      </div>
+      <div class="size-12 bg-[#fef2f2] rounded-[12px] flex items-center justify-center">
+        <lucide-angular [img]="BanIcon" class="size-6" color="#e7000b" [strokeWidth]="1.5" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="bg-white border border-[#e5e7eb] rounded-[14px] shadow-sm overflow-hidden">
+
+    <!-- Filtros -->
+    <div class="flex flex-wrap items-end gap-2.5 px-5 py-4 border-b border-[#e5e7eb]">
+
+      <!-- ID -->
+      <div class="flex flex-col gap-1">
+        <label class="text-[#6a7282] text-[11px] font-semibold uppercase tracking-wider">ID</label>
+        <input type="text" inputmode="numeric" [ngModel]="busquedaId()" (ngModelChange)="setBusquedaId($event)" name="busquedaId"
+          placeholder="ID"
+          class="w-20 border border-[#d1d5dc] rounded-[10px] px-3 py-2 text-[14px] text-[#101828] placeholder:text-[#9ca3af] focus:outline-none focus:border-brand" />
+      </div>
+
+      <!-- Empresa -->
+      <div class="flex flex-col gap-1">
+        <label class="text-[#6a7282] text-[11px] font-semibold uppercase tracking-wider">Empresa</label>
+        <div class="relative">
+          <lucide-angular [img]="Building2Icon" class="size-4 absolute left-3 top-1/2 -translate-y-1/2" color="#9ca3af" [strokeWidth]="1.5" />
+          <input type="text" [ngModel]="busquedaEmpresa()" (ngModelChange)="setBusquedaEmpresa($event)" name="busquedaEmpresa"
+            placeholder="Empresa..."
+            class="w-52 border border-[#d1d5dc] rounded-[10px] pl-9 pr-3 py-2 text-[14px] text-[#101828] placeholder:text-[#9ca3af] focus:outline-none focus:border-brand" />
+        </div>
+      </div>
+
+      <!-- Contacto -->
+      <div class="flex flex-col gap-1">
+        <label class="text-[#6a7282] text-[11px] font-semibold uppercase tracking-wider">Contacto</label>
+        <div class="relative">
+          <lucide-angular [img]="SearchIcon" class="size-4 absolute left-3 top-1/2 -translate-y-1/2" color="#9ca3af" [strokeWidth]="1.5" />
+          <input type="text" [ngModel]="busquedaContacto()" (ngModelChange)="setBusquedaContacto($event)" name="busquedaContacto"
+            placeholder="Contacto..."
+            class="w-52 border border-[#d1d5dc] rounded-[10px] pl-9 pr-3 py-2 text-[14px] text-[#101828] placeholder:text-[#9ca3af] focus:outline-none focus:border-brand" />
+        </div>
+      </div>
+
+      <!-- Estado -->
+      <div class="flex flex-col gap-1">
+        <label class="text-[#6a7282] text-[11px] font-semibold uppercase tracking-wider">Estado</label>
+        <div class="flex items-center gap-1 bg-[#f9fafb] border border-[#e5e7eb] rounded-[10px] p-1">
+          @for (f of filtroEstados; track f) {
+            <button type="button" (click)="setFiltroEstado(f)"
+              class="px-4 h-8 rounded-[8px] text-[13px] font-semibold transition-colors cursor-pointer"
+              [class.bg-brand]="filtroEstado() === f"
+              [class.text-white]="filtroEstado() === f"
+              [class.text-[#6a7282]]="filtroEstado() !== f">
+              {{ f }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Limpiar filtros -->
+      @if (hasFiltros()) {
+        <button type="button" (click)="limpiarFiltros()"
+          class="flex items-center gap-1.5 px-3 py-2 text-[13px] font-medium text-[#e7000b] border border-[#fecaca] bg-[#fff5f5] rounded-[10px] hover:bg-[#fef2f2] transition-colors cursor-pointer">
+          <lucide-angular [img]="XIcon" class="size-3.5" color="#e7000b" [strokeWidth]="2" />
+          Limpiar Filtros
+        </button>
+      }
+
+      <!-- Actualizar -->
+      <button type="button" (click)="cargarClientes()" [disabled]="cargando()"
+        class="ml-auto flex items-center gap-1.5 px-3 py-2 text-[13px] font-medium text-[#364153] border border-[#e5e7eb] bg-white rounded-[10px] hover:bg-[#f3f4f6] disabled:opacity-50 transition-colors cursor-pointer">
+        <lucide-angular [img]="RefreshCwIcon" class="size-3.5" color="#364153" [strokeWidth]="1.5" />
+        Actualizar
+      </button>
+
+    </div>
+
+    <div class="overflow-x-auto">
+
+      <!-- Table header -->
+      <div class="grid grid-cols-[0.8fr_1.5fr_1.2fr_1.2fr_1fr_1fr_0.6fr] gap-3 bg-[#f9fafb] border-b border-[#e5e7eb] px-5 py-2.5 min-w-[720px]">
+        @for (col of ['ID', 'EMPRESA', 'CONTACTO', 'CORREO', 'TARIFA BASE (' + empresa.moneda() + ')', 'TARIFA KM (' + empresa.moneda() + ')', 'ACCIONES']; track col) {
+          <span class="text-[#6a7282] text-[11px] font-bold uppercase tracking-wider">{{ col }}</span>
+        }
+      </div>
+
+      <!-- Loading -->
+      @if (cargando()) {
+        <div class="py-10 flex items-center justify-center">
+          <div class="size-6 border-2 border-brand border-t-transparent rounded-full animate-spin"></div>
+        </div>
+      }
+
+      <!-- Empty state -->
+      @if (!cargando() && clientes().length === 0) {
+        <div class="py-12 flex flex-col items-center gap-2 text-[#9ca3af]">
+          <lucide-angular [img]="Building2Icon" class="size-8" color="#d1d5dc" [strokeWidth]="1" />
+          <p class="text-[14px]">No se encontraron {{ 'clientes' | term:'lower' }}</p>
+        </div>
+      }
+
+      <!-- Rows -->
+      @if (!cargando()) {
+        @for (c of clientes(); track c.id) {
+          <div class="grid grid-cols-[0.8fr_1.5fr_1.2fr_1.2fr_1fr_1fr_0.6fr] gap-3 items-center px-5 py-4 border-b border-[#f3f4f6] last:border-0 hover:bg-[#fafafa] transition-colors min-w-[720px]">
+
+            <!-- ID -->
+            <p class="text-[#101828] text-[13px] font-bold font-mono">{{ c.id }}</p>
+
+            <!-- EMPRESA -->
+            <div class="flex items-center gap-2">
+              <lucide-angular [img]="Building2Icon" class="size-4 shrink-0" color="#6a7282" [strokeWidth]="1.5" />
+              <p class="text-[#101828] text-[13px] font-semibold">{{ c.empresa }}</p>
+            </div>
+
+            <!-- CONTACTO -->
+            <div>
+              <p class="text-[#101828] text-[13px] font-semibold">{{ c.nomContacto }}</p>
+              @if (c.nroContacto) {
+                <div class="flex items-center gap-1 mt-0.5">
+                  <lucide-angular [img]="PhoneIcon" class="size-3" color="#9ca3af" [strokeWidth]="1.5" />
+                  <span class="text-[#6a7282] text-[12px]">{{ c.nroContacto }}</span>
+                </div>
+              }
+            </div>
+
+            <!-- CORREO -->
+            <div class="flex items-center gap-1.5 min-w-0">
+              <lucide-angular [img]="MailIcon" class="size-3.5 shrink-0" color="#9ca3af" [strokeWidth]="1.5" />
+              <span class="text-[#4a5565] text-[13px] truncate">{{ c.correoContacto }}</span>
+            </div>
+
+            <!-- TARIFA BASE -->
+            <div class="flex items-center gap-1.5">
+              <span class="text-[#101828] text-[13px] font-semibold">{{ empresa.formatearMoneda(c.tarifaBase) }}</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded"
+                [class.bg-[#ccfbf1]]="c.tipoTarifaBase === 'CUSTOM'"
+                [class.text-[#0f766e]]="c.tipoTarifaBase === 'CUSTOM'"
+                [class.bg-[#f3f4f6]]="c.tipoTarifaBase === 'GLOBAL'"
+                [class.text-[#6a7282]]="c.tipoTarifaBase === 'GLOBAL'">
+                {{ c.tipoTarifaBase }}
+              </span>
+            </div>
+
+            <!-- TARIFA KM -->
+            <div class="flex items-center gap-1.5">
+              <span class="text-[#101828] text-[13px] font-semibold">{{ empresa.formatearMoneda(c.tarifaKm) }}</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded"
+                [class.bg-[#ccfbf1]]="c.tipoTarifaKm === 'CUSTOM'"
+                [class.text-[#0f766e]]="c.tipoTarifaKm === 'CUSTOM'"
+                [class.bg-[#f3f4f6]]="c.tipoTarifaKm === 'GLOBAL'"
+                [class.text-[#6a7282]]="c.tipoTarifaKm === 'GLOBAL'">
+                {{ c.tipoTarifaKm }}
+              </span>
+            </div>
+
+            <!-- ACCIONES -->
+            <div class="flex items-center gap-1">
+              @if (c.estado === 'ACTIVO') {
+                <button type="button" (click)="clienteEditar.set(c)" [disabled]="loadingEstado()"
+                  class="size-8 flex items-center justify-center rounded-lg hover:bg-brand-50 transition-colors cursor-pointer disabled:opacity-50"
+                  title="Editar">
+                  <lucide-angular [img]="PencilIcon" class="size-4" color="var(--brand-primary)" [strokeWidth]="1.5" />
+                </button>
+                <button type="button" (click)="onCambiarEstado(c)" [disabled]="loadingEstado()"
+                  class="size-8 flex items-center justify-center rounded-lg hover:bg-[#fef2f2] transition-colors cursor-pointer disabled:opacity-50"
+                  title="Dar de baja">
+                  <lucide-angular [img]="Trash2Icon" class="size-4" color="#e7000b" [strokeWidth]="1.5" />
+                </button>
+              } @else {
+                <button type="button" (click)="onCambiarEstado(c)" [disabled]="loadingEstado()"
+                  class="size-8 flex items-center justify-center rounded-lg hover:bg-[#f0fdf4] transition-colors cursor-pointer disabled:opacity-50"
+                  title="Reactivar">
+                  <lucide-angular [img]="RotateCcwIcon" class="size-4" color="#008236" [strokeWidth]="1.5" />
+                </button>
+              }
+              <button type="button" (click)="clienteHistorial.set(c)"
+                class="size-8 flex items-center justify-center rounded-lg hover:bg-[#f3f4f6] transition-colors cursor-pointer"
+                title="Ver historial de estados">
+                <lucide-angular [img]="EyeIcon" class="size-4" color="#6a7282" [strokeWidth]="1.5" />
+              </button>
+            </div>
+
+          </div>
+        }
+      }
+
+    </div>
+
+    <!-- Paginación -->
+    @if (totalPaginas() > 1) {
+      <div class="flex items-center justify-between px-5 py-4 border-t border-[#e5e7eb]">
+        <span class="text-[#6a7282] text-[13px]">
+          Mostrando {{ rangoMostrado() }} de {{ totalRegistros() }} {{ 'clientes' | term:'lower' }}
+        </span>
+        <div class="flex items-center gap-1">
+          <button type="button" (click)="cambiarPagina(paginaActual() - 1)"
+            [disabled]="paginaActual() === 1"
+            class="size-8 flex items-center justify-center rounded-[8px] border border-[#e5e7eb] disabled:opacity-40 hover:bg-[#f3f4f6] transition-colors cursor-pointer">
+            <lucide-angular [img]="ChevronLeftIcon" class="size-4" color="#364153" [strokeWidth]="1.5" />
+          </button>
+          @for (p of paginas(); track p) {
+            <button type="button" (click)="cambiarPagina(p)"
+              class="size-8 flex items-center justify-center rounded-[8px] text-[13px] font-semibold border transition-colors cursor-pointer"
+              [class.bg-brand]="paginaActual() === p"
+              [class.text-white]="paginaActual() === p"
+              [class.border-brand]="paginaActual() === p"
+              [class.border-[#e5e7eb]]="paginaActual() !== p"
+              [class.text-[#364153]]="paginaActual() !== p">
+              {{ p }}
+            </button>
+          }
+          <button type="button" (click)="cambiarPagina(paginaActual() + 1)"
+            [disabled]="paginaActual() === totalPaginas()"
+            class="size-8 flex items-center justify-center rounded-[8px] border border-[#e5e7eb] disabled:opacity-40 hover:bg-[#f3f4f6] transition-colors cursor-pointer">
+            <lucide-angular [img]="ChevronRightIcon" class="size-4" color="#364153" [strokeWidth]="1.5" />
+          </button>
+        </div>
+      </div>
+    }
+
+  </div>
+</div>
+
+@if (showNuevo()) {
+  <app-nuevo-cliente
+    (guardar)="onNuevoCliente()"
+    (cerrar)="showNuevo.set(false)" />
+}
+
+@if (clienteEditar()) {
+  <app-editar-cliente
+    [cliente]="clienteEditar()!"
+    (guardar)="onEditarCliente()"
+    (cerrar)="clienteEditar.set(null)" />
+}
+
+@if (exitoEstado()) {
+  <app-exito-modal
+    [titulo]="exitoEstado()!.titulo"
+    [mensaje]="exitoEstado()!.mensaje"
+    etiqueta="ID CLIENTE"
+    [detalle]="exitoEstado()!.id"
+    labelCerrar="Aceptar"
+    (cerrar)="exitoEstado.set(null)" />
+}
+
+@if (showConfirmEstado() && clienteEnConfirmacion()) {
+  <app-mensaje-modal
+    [tipo]="clienteEnConfirmacion()!.estado === 'ACTIVO' ? 'advertencia' : 'info'"
+    [titulo]="clienteEnConfirmacion()!.estado === 'ACTIVO' ? 'Desactivar cliente' : 'Reactivar cliente'"
+    [mensaje]="clienteEnConfirmacion()!.estado === 'ACTIVO'
+      ? '¿Está seguro de que desea desactivar a ' + clienteEnConfirmacion()!.empresa + '?\nSu acceso al sistema quedará bloqueado.'
+      : '¿Está seguro de que desea reactivar a ' + clienteEnConfirmacion()!.empresa + '?\nRecuperará acceso al sistema.'"
+    [confirmable]="true"
+    [conMotivo]="true"
+    [labelMotivo]="clienteEnConfirmacion()!.estado === 'ACTIVO' ? 'Motivo de la baja (opcional)' : 'Motivo de la reactivación (opcional)'"
+    labelCancelar="Cancelar"
+    [labelConfirmar]="clienteEnConfirmacion()!.estado === 'ACTIVO' ? 'Sí, desactivar' : 'Sí, reactivar'"
+    (cerrar)="showConfirmEstado.set(false); clienteEnConfirmacion.set(null)"
+    (confirmar)="confirmarCambioEstado($event)" />
+}
+
+@if (clienteHistorial()) {
+  <app-historial-estado-modal
+    titulo="Historial de estados"
+    [nombre]="clienteHistorial()!.empresa"
+    [cargar]="cargarHistorial(clienteHistorial()!.id)"
+    (cerrar)="clienteHistorial.set(null)" />
+}
+
+@if (errorEstado()) {
+  <app-mensaje-modal
+    tipo="error"
+    [titulo]="errorEstado()!.titulo"
+    [mensaje]="errorEstado()!.mensaje"
+    (cerrar)="errorEstado.set(null)" />
+}

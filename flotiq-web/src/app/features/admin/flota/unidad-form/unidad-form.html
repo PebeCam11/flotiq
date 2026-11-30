@@ -1,0 +1,226 @@
+<div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-[560px] max-h-[92vh] flex flex-col overflow-hidden">
+    <div class="bg-brand px-6 py-5 flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-3">
+        <lucide-angular [img]="esEdicion() ? PencilIcon : TruckIcon" class="size-5" color="white" [strokeWidth]="1.5" />
+        <div>
+          @if (esEdicion()) {
+            <h2 class="text-white text-[20px] font-bold">Editar {{ 'unidad' | term }}</h2>
+            <p class="text-brand-200 text-[13px]">#{{ unidad()!.id }} — {{ unidad()!.codigo }}</p>
+          } @else {
+            <h2 class="text-white text-[20px] font-bold">Registrar {{ 'unidad' | term }}</h2>
+            <p class="text-brand-200 text-[13px]">Agregar a la flota operativa</p>
+          }
+        </div>
+      </div>
+      <button type="button" (click)="cerrar.emit()" [disabled]="guardando()"
+        class="size-8 flex items-center justify-center rounded-lg hover:bg-[rgba(255,255,255,0.2)] transition-colors cursor-pointer disabled:opacity-50">
+        <lucide-angular [img]="XIcon" class="size-5" color="white" [strokeWidth]="1.5" />
+      </button>
+    </div>
+
+    @if (errorMsg()) {
+      <div class="px-6 pt-4">
+        <app-error-banner [mensaje]="errorMsg()" />
+      </div>
+    }
+
+    <div class="p-6 flex flex-col gap-4 overflow-y-auto">
+
+      <!-- Tipo de unidad -->
+      <div>
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <label class="text-[#364153] text-[13px] font-medium">Tipo de {{ 'unidad' | term:'lower' }} *</label>
+          <button type="button" (click)="showNuevoTipo.set(true)" [disabled]="guardando()"
+            class="text-brand hover:text-brand-hover hover:underline text-[12px] font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+            + Nuevo tipo
+          </button>
+        </div>
+        @if (cargandoTipos() && tipos().length === 0) {
+          <p class="text-[#6a7282] text-[13px]">Cargando tipos...</p>
+        } @else if (tipos().length === 0) {
+          <p class="text-[#b45309] text-[13px] bg-[#fffbeb] border border-[#fcd34d] rounded-[10px] px-3 py-2">
+            No hay tipos de {{ 'unidad' | term:'lower' }}. Crea uno con <strong>+ Nuevo tipo</strong>.
+          </p>
+        } @else {
+          <select [ngModel]="idTipoUnidad()" (ngModelChange)="seleccionarTipo($event)" name="tipoUnidad"
+            class="w-full border rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] bg-white focus:outline-none transition-colors cursor-pointer"
+            [class.border-[#e7000b]]="errores().tipoUnidad"
+            [class.border-[#d1d5dc]]="!errores().tipoUnidad"
+            [class.focus:border-brand]="!errores().tipoUnidad">
+            <option [ngValue]="null" disabled>Seleccione...</option>
+            @for (t of tipos(); track t.id) {
+              <option [ngValue]="t.id">{{ t.nombre }} (máx. {{ t.capacidadMaxima }} {{ t.unidadCapacidad }})</option>
+            }
+          </select>
+        }
+        @if (errores().tipoUnidad) {
+          <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().tipoUnidad }}</p>
+        }
+      </div>
+
+      <!-- Código + Año -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <div class="flex justify-between items-center mb-1.5">
+            <label class="text-[#364153] text-[13px] font-medium">{{ 'codigoUnidad' | term }} *</label>
+            @if (!esEdicion()) {
+              <span class="text-[11px]"
+                [class.text-[#e7000b]]="codigo().length > 20"
+                [class.text-[#9ca3af]]="codigo().length <= 20">
+                {{ codigo().length }}/20
+              </span>
+            }
+          </div>
+          @if (esEdicion()) {
+            <input type="text" [ngModel]="codigo()" name="codigo" disabled
+              class="w-full border border-[#d1d5dc] rounded-[10px] px-3 py-2.5 text-[14px] text-[#6a7282] bg-[#f9fafb] cursor-not-allowed" />
+            <p class="text-[#9ca3af] text-[12px] mt-1">Este campo no puede modificarse.</p>
+          } @else {
+            <input type="text" [ngModel]="codigo()" (ngModelChange)="codigo.set($event)" name="codigo"
+              placeholder="Ej: ABC-123" maxlength="20"
+              class="w-full border rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none transition-colors"
+              [class.border-[#e7000b]]="errores().codigo"
+              [class.border-[#d1d5dc]]="!errores().codigo"
+              [class.focus:border-brand]="!errores().codigo" />
+            @if (errores().codigo) {
+              <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().codigo }}</p>
+            }
+          }
+        </div>
+        <div>
+          <label class="text-[#364153] text-[13px] font-medium mb-1.5 block">Año *</label>
+          <input type="number" [ngModel]="anio()" (ngModelChange)="anio.set($event)" name="anio"
+            placeholder="2024" min="1900"
+            class="w-full border rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none transition-colors"
+            [class.border-[#e7000b]]="errores().anio"
+            [class.border-[#d1d5dc]]="!errores().anio"
+            [class.focus:border-brand]="!errores().anio" />
+          @if (errores().anio) {
+            <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().anio }}</p>
+          }
+        </div>
+      </div>
+
+      <!-- Marca + Modelo -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="text-[#364153] text-[13px] font-medium mb-1.5 block">Marca *</label>
+          <input type="text" [ngModel]="marca()" (ngModelChange)="marca.set($event)" name="marca"
+            maxlength="50"
+            class="w-full border rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none transition-colors"
+            [class.border-[#e7000b]]="errores().marca"
+            [class.border-[#d1d5dc]]="!errores().marca"
+            [class.focus:border-brand]="!errores().marca" />
+          @if (errores().marca) {
+            <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().marca }}</p>
+          }
+        </div>
+        <div>
+          <label class="text-[#364153] text-[13px] font-medium mb-1.5 block">Modelo *</label>
+          <input type="text" [ngModel]="modelo()" (ngModelChange)="modelo.set($event)" name="modelo"
+            maxlength="50"
+            class="w-full border rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none transition-colors"
+            [class.border-[#e7000b]]="errores().modelo"
+            [class.border-[#d1d5dc]]="!errores().modelo"
+            [class.focus:border-brand]="!errores().modelo" />
+          @if (errores().modelo) {
+            <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().modelo }}</p>
+          }
+        </div>
+      </div>
+
+      <!-- Capacidad + Vencimiento -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="text-[#364153] text-[13px] font-medium mb-1.5 block">
+            Capacidad @if (tipoSeleccionado()) { ({{ tipoSeleccionado()!.unidadCapacidad }}) } *
+          </label>
+          <input type="number" [ngModel]="capacidad()" (ngModelChange)="capacidad.set(+$event)" name="capacidad"
+            min="1" [max]="capacidadMaxima()"
+            class="w-full border rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none transition-colors"
+            [class.border-[#e7000b]]="errores().capacidad"
+            [class.border-[#d1d5dc]]="!errores().capacidad"
+            [class.focus:border-brand]="!errores().capacidad" />
+          @if (errores().capacidad) {
+            <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().capacidad }}</p>
+          } @else if (tipoSeleccionado()) {
+            <p class="text-[#9ca3af] text-[11px] mt-1">Máximo {{ capacidadMaxima() }} {{ tipoSeleccionado()!.unidadCapacidad }}</p>
+          }
+        </div>
+        <div>
+          <label class="text-[#364153] text-[13px] font-medium mb-1.5 block">Vencimiento {{ 'documentoUnidad' | term }} *</label>
+          <input type="date" [ngModel]="vencimiento()" (ngModelChange)="vencimiento.set($event)" name="vencimiento"
+            class="w-full border rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none transition-colors"
+            [class.border-[#e7000b]]="errores().vencimientoDocumento"
+            [class.border-[#ffd230]]="!errores().vencimientoDocumento && vencimiento()"
+            [class.border-[#d1d5dc]]="!errores().vencimientoDocumento && !vencimiento()"
+            [class.focus:border-[#e17100]]="!errores().vencimientoDocumento" />
+          @if (errores().vencimientoDocumento) {
+            <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().vencimientoDocumento }}</p>
+          }
+        </div>
+      </div>
+
+      <!-- Atributos personalizados del tipo -->
+      @if (esquema().length > 0) {
+        <div class="border-t border-[#e5e7eb] pt-4">
+          <p class="text-[#101828] text-[14px] font-semibold mb-3">Datos de {{ tipoSeleccionado()!.nombre }}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            @for (a of esquema(); track a.clave) {
+              @if (a.tipo === 'boolean') {
+                <label class="flex items-center gap-2 text-[#364153] text-[13px] font-medium cursor-pointer sm:col-span-2">
+                  <input type="checkbox" [ngModel]="!!valorAtributo(a.clave)" (ngModelChange)="setAtributo(a, $event)" [name]="'attr_' + a.clave"
+                    class="size-4 accent-brand cursor-pointer" />
+                  {{ a.etiqueta }}
+                </label>
+              } @else {
+                <div>
+                  <label class="text-[#364153] text-[13px] font-medium mb-1.5 block">{{ a.etiqueta }}{{ a.requerido ? ' *' : '' }}</label>
+                  <input [type]="a.tipo === 'number' ? 'number' : a.tipo === 'date' ? 'date' : 'text'"
+                    [ngModel]="valorAtributo(a.clave)" (ngModelChange)="setAtributo(a, $event)" [name]="'attr_' + a.clave"
+                    class="w-full border rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none transition-colors"
+                    [class.border-[#e7000b]]="errores().atributos?.[a.clave]"
+                    [class.border-[#d1d5dc]]="!errores().atributos?.[a.clave]"
+                    [class.focus:border-brand]="!errores().atributos?.[a.clave]" />
+                  @if (errores().atributos?.[a.clave]) {
+                    <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().atributos![a.clave] }}</p>
+                  }
+                </div>
+              }
+            }
+          </div>
+        </div>
+      }
+
+    </div>
+
+    <div class="px-6 py-4 border-t border-[#e5e7eb] flex gap-3 shrink-0">
+      <button type="button" (click)="cerrar.emit()" [disabled]="guardando()"
+        class="flex-1 border border-[#d1d5dc] text-[#364153] text-[14px] font-medium rounded-[10px] h-10 hover:bg-[#f9fafb] disabled:opacity-50 transition-colors cursor-pointer">
+        Cancelar
+      </button>
+      <button type="button" (click)="onGuardar()" [disabled]="guardando() || tipos().length === 0"
+        class="flex-1 bg-brand hover:bg-brand-hover disabled:opacity-50 disabled:cursor-not-allowed text-white text-[14px] font-semibold rounded-[10px] h-10 transition-colors cursor-pointer">
+        @if (guardando()) { Guardando... } @else if (esEdicion()) { Guardar Cambios } @else { Guardar {{ 'unidad' | term }} }
+      </button>
+    </div>
+  </div>
+</div>
+
+@if (showNuevoTipo()) {
+  <app-tipo-unidad-form
+    [apilado]="true"
+    (guardado)="onTipoCreado($event)"
+    (cancelar)="showNuevoTipo.set(false)" />
+}
+
+@if (showExito()) {
+  <app-exito-modal
+    [titulo]="esEdicion() ? '¡' + ('unidad' | term) + ' actualizada!' : '¡' + ('unidad' | term) + ' registrada!'"
+    [mensaje]="esEdicion() ? 'Los datos fueron actualizados correctamente.' : 'Se agregó a la flota operativa exitosamente.'"
+    [etiqueta]="'ID ' + ('unidad' | term:'upper')"
+    [detalle]="idNuevoFormato"
+    labelCerrar="Aceptar"
+    (cerrar)="guardar.emit()" />
+}

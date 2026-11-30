@@ -1,0 +1,125 @@
+<div class="p-4 md:p-8 flex flex-col gap-6 bg-[#f9fafb] min-h-full">
+
+  <!-- Header -->
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <h1 class="text-[#101828] text-[30px] font-bold">Tipos de {{ 'unidad' | term:'lower' }}</h1>
+      <p class="text-[#4a5565] text-[14px] mt-0.5">Defina las clases de {{ 'unidades' | term:'lower' }}, su capacidad y los datos propios de cada una</p>
+    </div>
+    <button type="button" (click)="abrirNuevo()"
+      class="flex items-center gap-2 bg-brand text-white text-[14px] font-semibold rounded-[10px] px-4 h-10 hover:bg-brand-hover transition-colors cursor-pointer">
+      <lucide-angular [img]="PlusIcon" class="size-4" color="white" [strokeWidth]="1.5" />
+      Nuevo tipo
+    </button>
+  </div>
+
+  <div class="bg-white border border-[#e5e7eb] rounded-[14px] shadow-sm overflow-hidden">
+
+    <!-- Filtros -->
+    <div class="flex flex-wrap items-center gap-3 px-5 py-4 border-b border-[#e5e7eb]">
+      <div class="flex items-center gap-0.5 bg-[#f9fafb] border border-[#e5e7eb] rounded-[10px] p-1 h-[38px]">
+        @for (f of ['ACTIVO', 'INACTIVO', 'TODOS']; track f) {
+          <button type="button" (click)="filtro.set($any(f))"
+            class="px-4 h-full rounded-[8px] text-[13px] font-semibold transition-colors cursor-pointer"
+            [class.bg-brand]="filtro() === f"
+            [class.text-white]="filtro() === f"
+            [class.text-[#6a7282]]="filtro() !== f">
+            {{ f === 'ACTIVO' ? 'Activos' : f === 'INACTIVO' ? 'Inactivos' : 'Todos' }}
+          </button>
+        }
+      </div>
+      <div class="flex-1"></div>
+      <button type="button" (click)="cargar()"
+        class="flex items-center gap-1.5 px-3 py-2 rounded-[10px] border border-[#e5e7eb] text-[13px] text-[#6a7282] hover:bg-[#f3f4f6] transition-colors cursor-pointer">
+        <lucide-angular [img]="RefreshCwIcon" class="size-3.5" color="#6a7282" [strokeWidth]="2" />
+        Actualizar
+      </button>
+    </div>
+
+    <div class="overflow-x-auto">
+      <div class="grid grid-cols-[2fr_1.2fr_1fr_1.2fr_0.8fr_0.8fr] gap-3 bg-[#f9fafb] border-b border-[#e5e7eb] px-5 py-2.5 min-w-[760px]">
+        @for (col of ['NOMBRE', 'MEDIDA DE CAPACIDAD', 'CAP. MÁXIMA', 'TOTAL / OPERATIVAS', 'ESTADO', 'ACCIONES']; track col) {
+          <span class="text-[#6a7282] text-[11px] font-bold uppercase tracking-wider">{{ col }}</span>
+        }
+      </div>
+
+      @if (cargando()) {
+        <div class="py-12 flex justify-center text-[#9ca3af] text-[14px]">Cargando...</div>
+      } @else if (tiposFiltrados().length === 0) {
+        <div class="py-12 flex flex-col items-center gap-2 text-[#9ca3af]">
+          <lucide-angular [img]="ShapesIcon" class="size-8" color="#d1d5dc" [strokeWidth]="1" />
+          <p class="text-[14px]">No hay tipos registrados</p>
+        </div>
+      }
+
+      @if (!cargando()) {
+        @for (t of tiposFiltrados(); track t.id) {
+          <div class="grid grid-cols-[2fr_1.2fr_1fr_1.2fr_0.8fr_0.8fr] gap-3 items-center px-5 py-3.5 border-b border-[#f3f4f6] last:border-0 hover:bg-[#fafafa] transition-colors min-w-[760px]">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="size-10 rounded-[10px] bg-brand-50 flex items-center justify-center shrink-0">
+                <lucide-angular [img]="iconoPorNombre(t.icono)" class="size-5" color="var(--brand-primary)" [strokeWidth]="1.5" />
+              </div>
+              <div class="min-w-0">
+                <p class="text-[#101828] text-[14px] font-bold truncate">{{ t.nombre }}</p>
+                <p class="text-[#9ca3af] text-[12px] truncate">
+                  {{ t.descripcion || 'Sin descripción' }}
+                  @if (t.esquemaAtributos.length) { · {{ t.esquemaAtributos.length }} campo(s) }
+                </p>
+              </div>
+            </div>
+            <span class="text-[#364153] text-[13px]">{{ t.unidadCapacidad }}</span>
+            <span class="text-[#101828] text-[14px] font-semibold">{{ t.capacidadMaxima }}</span>
+            <span class="text-[#364153] text-[13px]"><strong>{{ t.totalUnidades }}</strong> / <span class="text-[#008236] font-semibold">{{ t.unidadesOperativas }}</span></span>
+            <span class="inline-block text-[11px] font-semibold rounded-full px-2.5 py-0.5 border w-fit"
+              [class]="t.estado === 'ACTIVO' ? 'bg-[#f0fdf4] text-[#008236] border-[#b9f8cf]' : 'bg-[#fef2f2] text-[#c10007] border-[#fca5a5]'">
+              {{ t.estado === 'ACTIVO' ? 'Activo' : 'Inactivo' }}
+            </span>
+            <div class="flex items-center gap-1">
+              <button type="button" (click)="abrirEditar(t)" title="Editar"
+                class="size-8 flex items-center justify-center rounded-lg hover:bg-brand-50 transition-colors cursor-pointer">
+                <lucide-angular [img]="PencilIcon" class="size-4" color="var(--brand-primary)" [strokeWidth]="1.5" />
+              </button>
+              <button type="button" (click)="confirmEstado.set(t)" [title]="t.estado === 'ACTIVO' ? 'Desactivar' : 'Activar'"
+                class="size-8 flex items-center justify-center rounded-lg transition-colors cursor-pointer"
+                [class.hover:bg-[#fef2f2]]="t.estado === 'ACTIVO'"
+                [class.hover:bg-[#f0fdf4]]="t.estado !== 'ACTIVO'">
+                <lucide-angular [img]="t.estado === 'ACTIVO' ? PowerIcon : RotateCcwIcon" class="size-4"
+                  [color]="t.estado === 'ACTIVO' ? '#e7000b' : '#008236'" [strokeWidth]="1.5" />
+              </button>
+            </div>
+          </div>
+        }
+      }
+    </div>
+  </div>
+</div>
+
+<!-- Modal crear / editar -->
+@if (showModal()) {
+  <app-tipo-unidad-form
+    [tipo]="editando()"
+    (guardado)="onTipoGuardado($event)"
+    (cancelar)="showModal.set(false)" />
+}
+
+@if (confirmEstado()) {
+  <app-mensaje-modal
+    [tipo]="confirmEstado()!.estado === 'ACTIVO' ? 'advertencia' : 'info'"
+    [titulo]="confirmEstado()!.estado === 'ACTIVO' ? 'Desactivar tipo' : 'Activar tipo'"
+    [mensaje]="confirmEstado()!.estado === 'ACTIVO'
+      ? '¿Desactivar el tipo ' + confirmEstado()!.nombre + '?\nNo podrá usarse en nuevas reservas. Un tipo con unidades activas no se puede desactivar.'
+      : '¿Activar el tipo ' + confirmEstado()!.nombre + '?'"
+    [confirmable]="true"
+    labelCancelar="Cancelar"
+    [labelConfirmar]="confirmEstado()!.estado === 'ACTIVO' ? 'Sí, desactivar' : 'Sí, activar'"
+    (cerrar)="confirmEstado.set(null)"
+    (confirmar)="confirmarCambioEstado()" />
+}
+
+@if (errorEstado()) {
+  <app-mensaje-modal tipo="error" titulo="No se pudo cambiar el estado" [mensaje]="errorEstado()!" (cerrar)="errorEstado.set(null)" />
+}
+
+@if (exito()) {
+  <app-exito-modal titulo="¡Listo!" [mensaje]="exito()!" etiqueta="Tipos de unidad" detalle="Actualizado" labelCerrar="Aceptar" (cerrar)="exito.set(null)" />
+}

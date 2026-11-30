@@ -1,0 +1,140 @@
+<div class="fixed inset-0 bg-black/50 flex items-center justify-center p-4"
+  [class.z-50]="!apilado()" [class.z-[60]]="apilado()"
+  (click)="onFondoClick($event)">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-[720px] flex flex-col overflow-hidden"
+    [class.max-h-[92vh]]="!apilado()" [class.max-h-[90vh]]="apilado()"
+    role="dialog" aria-modal="true">
+    <div class="bg-brand px-6 py-5 flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-3">
+        <lucide-angular [img]="iconoPorNombre(icono())" class="size-5" color="white" [strokeWidth]="1.5" />
+        <div>
+          <h2 class="text-white text-[20px] font-bold">{{ tipo() ? 'Editar' : 'Nuevo' }} tipo de {{ 'unidad' | term:'lower' }}</h2>
+          <p class="text-brand-200 text-[13px]">Capacidad, ícono y campos personalizados</p>
+        </div>
+      </div>
+      <button type="button" (click)="onCancelar()" [disabled]="guardando()"
+        class="size-8 flex items-center justify-center rounded-lg hover:bg-white/20 transition-colors cursor-pointer">
+        <lucide-angular [img]="XIcon" class="size-5" color="white" [strokeWidth]="1.5" />
+      </button>
+    </div>
+
+    @if (errorModal()) {
+      <div class="px-6 pt-4 shrink-0"><app-error-banner [mensaje]="errorModal()" /></div>
+    }
+
+    <div class="p-6 flex flex-col gap-4 overflow-y-auto min-h-0">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="text-[#364153] text-[13px] font-medium mb-1.5 block">Nombre *</label>
+          <input type="text" [ngModel]="nombre()" (ngModelChange)="nombre.set($event)" name="nombre" maxlength="60"
+            placeholder="Ej: Plataforma, Cisterna, Limusina…"
+            class="w-full border rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none focus:border-brand"
+            [class.border-[#e7000b]]="errores().nombre" [class.border-[#d1d5dc]]="!errores().nombre" />
+          @if (errores().nombre) { <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().nombre }}</p> }
+        </div>
+        <div>
+          <label class="text-[#364153] text-[13px] font-medium mb-1.5 block">Descripción</label>
+          <input type="text" [ngModel]="descripcion()" (ngModelChange)="descripcion.set($event)" name="descripcion" maxlength="200"
+            class="w-full border border-[#d1d5dc] rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none focus:border-brand" />
+        </div>
+        <div>
+          <label class="text-[#364153] text-[13px] font-medium mb-1.5 block">La capacidad se mide en *</label>
+          <input type="text" [ngModel]="unidadCapacidad()" (ngModelChange)="unidadCapacidad.set($event)" name="unidadCapacidad" maxlength="30"
+            placeholder="vehículos, toneladas, pasajeros..."
+            class="w-full border rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none focus:border-brand"
+            [class.border-[#e7000b]]="errores().unidadCapacidad" [class.border-[#d1d5dc]]="!errores().unidadCapacidad" />
+          @if (errores().unidadCapacidad) { <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().unidadCapacidad }}</p> }
+        </div>
+        <div>
+          <label class="text-[#364153] text-[13px] font-medium mb-1.5 block">Capacidad máxima *</label>
+          <input type="number" min="1" [ngModel]="capacidadMaxima()" (ngModelChange)="capacidadMaxima.set(+$event)" name="capacidadMaxima"
+            class="w-full border rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none focus:border-brand"
+            [class.border-[#e7000b]]="errores().capacidadMaxima" [class.border-[#d1d5dc]]="!errores().capacidadMaxima" />
+          @if (errores().capacidadMaxima) { <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().capacidadMaxima }}</p> }
+        </div>
+      </div>
+
+      <!-- Ícono -->
+      <div>
+        <label class="text-[#364153] text-[13px] font-medium mb-1.5 block">Ícono</label>
+        <div class="flex flex-wrap gap-2">
+          @for (ic of iconos; track ic) {
+            <button type="button" (click)="icono.set(ic)" [title]="ic"
+              class="size-11 rounded-[10px] border-2 flex items-center justify-center transition-colors cursor-pointer"
+              [class.border-brand]="icono() === ic" [class.bg-brand-50]="icono() === ic"
+              [class.border-[#e5e7eb]]="icono() !== ic">
+              <lucide-angular [img]="iconoPorNombre(ic)" class="size-5"
+                [color]="icono() === ic ? 'var(--brand-primary)' : '#6a7282'" [strokeWidth]="1.5" />
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Esquema de atributos -->
+      <div class="border-t border-[#e5e7eb] pt-4">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <p class="text-[#101828] text-[14px] font-semibold">Campos personalizados</p>
+            <p class="text-[#6a7282] text-[12px]">Datos adicionales que se pedirán al registrar {{ 'unidades' | term:'lower' }} de este tipo.</p>
+          </div>
+          <button type="button" (click)="agregarAtributo()"
+            class="flex items-center gap-1.5 border border-brand text-brand text-[13px] font-semibold rounded-[10px] px-3 h-9 hover:bg-brand-50 transition-colors cursor-pointer shrink-0">
+            <lucide-angular [img]="PlusIcon" class="size-4" color="var(--brand-primary)" [strokeWidth]="2" />
+            Agregar campo
+          </button>
+        </div>
+
+        @if (atributos().length === 0) {
+          <p class="text-[#9ca3af] text-[13px] py-3">Sin campos personalizados.</p>
+        } @else {
+          <div class="grid grid-cols-[1.4fr_1.2fr_1fr_0.7fr_36px] gap-2 px-1 mb-1">
+            @for (c of ['Etiqueta', 'Clave', 'Tipo', 'Requerido', '']; track $index) {
+              <span class="text-[#6a7282] text-[11px] font-bold uppercase tracking-wider">{{ c }}</span>
+            }
+          </div>
+          <div class="flex flex-col gap-2">
+            @for (a of atributos(); track $index; let i = $index) {
+              <div class="grid grid-cols-[1.4fr_1.2fr_1fr_0.7fr_36px] gap-2 items-center">
+                <input type="text" [ngModel]="a.etiqueta" (ngModelChange)="onEtiquetaChange(i, $event)" [name]="'etq_' + i"
+                  placeholder="Largo de plataforma (m)"
+                  class="border border-[#d1d5dc] rounded-[8px] px-2.5 py-2 text-[13px] focus:outline-none focus:border-brand" />
+                <input type="text" [ngModel]="a.clave" (ngModelChange)="actualizarAtributo(i, { clave: $event })" [name]="'clv_' + i"
+                  placeholder="largoPlataforma" maxlength="40"
+                  class="border border-[#d1d5dc] rounded-[8px] px-2.5 py-2 text-[13px] font-mono focus:outline-none focus:border-brand" />
+                <select [ngModel]="a.tipo" (ngModelChange)="actualizarAtributo(i, { tipo: $event })" [name]="'tip_' + i"
+                  class="border border-[#d1d5dc] rounded-[8px] px-2 py-2 text-[13px] bg-white focus:outline-none focus:border-brand cursor-pointer">
+                  @for (ta of tiposAtributo; track ta.valor) {
+                    <option [value]="ta.valor">{{ ta.etiqueta }}</option>
+                  }
+                </select>
+                <label class="flex items-center gap-1.5 text-[13px] text-[#364153] cursor-pointer">
+                  <input type="checkbox" [ngModel]="a.requerido" (ngModelChange)="actualizarAtributo(i, { requerido: $event })" [name]="'req_' + i"
+                    class="size-4 accent-brand cursor-pointer" />
+                  Sí
+                </label>
+                <button type="button" (click)="quitarAtributo(i)" title="Quitar"
+                  class="size-8 flex items-center justify-center rounded-lg hover:bg-[#fef2f2] transition-colors cursor-pointer">
+                  <lucide-angular [img]="Trash2Icon" class="size-4" color="#e7000b" [strokeWidth]="1.5" />
+                </button>
+              </div>
+            }
+          </div>
+        }
+        @if (errores().atributos) {
+          <p class="text-[#e7000b] text-[11px] mt-2">{{ errores().atributos }}</p>
+        }
+      </div>
+    </div>
+
+    <div class="px-6 py-4 border-t border-[#e5e7eb] flex gap-3 shrink-0 bg-white">
+      <button type="button" (click)="onCancelar()" [disabled]="guardando()"
+        class="flex-1 border border-[#d1d5dc] text-[#364153] text-[14px] font-medium rounded-[10px] h-10 hover:bg-[#f9fafb] disabled:opacity-50 transition-colors cursor-pointer">
+        Cancelar
+      </button>
+      <button type="button" (click)="guardar()" [disabled]="guardando()"
+        class="flex-1 bg-brand hover:bg-brand-hover disabled:opacity-50 text-white text-[14px] font-semibold rounded-[10px] h-10 transition-colors cursor-pointer">
+        @if (guardando()) { Guardando... } @else { {{ tipo() ? 'Guardar cambios' : 'Crear tipo' }} }
+      </button>
+    </div>
+  </div>
+</div>

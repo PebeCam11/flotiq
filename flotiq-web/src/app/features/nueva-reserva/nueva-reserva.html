@@ -1,0 +1,160 @@
+@if (suspendido()) {
+  <div class="p-4 md:p-8 flex items-center justify-center min-h-full bg-[#f9fafb]">
+    <div class="flex flex-col items-center gap-5 text-center max-w-sm">
+      <div class="size-16 bg-[#fef2f2] border border-[#fca5a5] rounded-full flex items-center justify-center">
+        <lucide-angular [img]="BanIcon" class="size-8" color="#c10007" [strokeWidth]="1.5" />
+      </div>
+      <div>
+        <p class="text-[#101828] text-[20px] font-bold">Reservas Suspendidas</p>
+        <p class="text-[#4a5565] text-[14px] mt-2 leading-relaxed">El sistema de reservas online está temporalmente fuera de servicio. Para mayor información, contáctenos directamente.</p>
+      </div>
+    </div>
+  </div>
+} @else {
+<div class="p-4 md:p-8 flex flex-col gap-6 bg-[#f9fafb] min-h-full">
+
+  <!-- Header -->
+  <div class="flex items-center gap-4">
+    <div class="size-12 bg-[#f0fdf4] border border-[#7bf1a8] rounded-[12px] flex items-center justify-center">
+      <lucide-angular [img]="PhoneIcon" class="size-6" color="#00a63e" [strokeWidth]="1.5" />
+    </div>
+    <div>
+      <h1 class="text-[#101828] text-[20px] sm:text-[28px] font-bold leading-tight">Nueva Reserva</h1>
+      <p class="text-[#4a5565] text-[13px] sm:text-[14px] mt-0.5">Reserva de {{ 'servicios' | term:'lower' }} con gestión de agenda en tiempo real</p>
+    </div>
+  </div>
+
+  <!-- Stepper -->
+  <div class="bg-white border border-[#e5e7eb] rounded-[14px] shadow-sm px-6 py-5">
+    <div class="flex items-center">
+      @for (label of stepLabels(); track $index; let i = $index) {
+        <div class="flex flex-col items-center gap-1.5 shrink-0">
+          <div class="size-8 rounded-full flex items-center justify-center text-[12px] font-bold transition-colors"
+            [class.bg-brand]="currentStep() >= i"
+            [class.text-white]="currentStep() >= i"
+            [class.bg-[#f3f4f6]]="currentStep() < i"
+            [class.text-[#9ca3af]]="currentStep() < i">
+            {{ i + 1 }}
+          </div>
+          <span class="text-[9px] sm:text-[10px] font-semibold whitespace-nowrap transition-colors text-center"
+            [class.text-brand]="currentStep() === i"
+            [class.text-[#101828]]="currentStep() > i"
+            [class.text-[#9ca3af]]="currentStep() < i">
+            {{ label }}
+          </span>
+        </div>
+        @if (i < stepLabels().length - 1) {
+          <div class="flex-1 h-0.5 mx-3 transition-colors"
+            [class.bg-brand]="currentStep() > i"
+            [class.bg-[#e5e7eb]]="currentStep() <= i"></div>
+        }
+      }
+    </div>
+  </div>
+
+  <!-- Step 0: Tipo de unidad y capacidad -->
+  @if (currentStep() === 0) {
+    <app-tipo-unidad-capacidad
+      [tipos]="tiposUnidad()"
+      [cargando]="cargandoTipos()"
+      [idTipoUnidad]="idTipoUnidad()"
+      [capacidadRequerida]="capacidadRequerida()"
+      [totalPasos]="totalPasos()"
+      (idTipoUnidadChange)="onSeleccionarTipo($event)"
+      (capacidadRequeridaChange)="capacidadRequerida.set($event)"
+      (siguiente)="step0Complete() && goNext()" />
+  }
+
+  <!-- Step 1: Cliente y Ruta -->
+  @if (currentStep() === 1) {
+    <app-seleccion-cliente
+      [clientes]="clientes()"
+      [clienteId]="clienteId()"
+      [origen]="origen()"
+      [destino]="destino()"
+      [modoCliente]="modoCliente()"
+      [capacidadRequerida]="capacidadEfectiva()"
+      [totalPasos]="totalPasos()"
+      (clienteIdChange)="clienteId.set($event)"
+      (origenChange)="origen.set($event)"
+      (destinoChange)="destino.set($event)"
+      (rutaChange)="onRutaChange($event)"
+      (tarifaChange)="onTarifaChange($event)"
+      (parametroChange)="onParametroChange($event)"
+      (anterior)="goPrev()"
+      (siguiente)="goNext()" />
+  }
+
+  <!-- Step 2: Fecha y Horario -->
+  @if (currentStep() === 2) {
+    <app-seleccion-agenda
+      [fechas]="fechas()"
+      [fechaIdx]="fechaIdx()"
+      [fechaLabel]="fechaLabel()"
+      [slots]="slots()"
+      [horarioValidado]="horarioValidado()"
+      [bloques]="bloques()"
+      [totalPasos]="totalPasos()"
+      [ultimoPaso]="!conItems()"
+      [conflictoBloque]="conflictoBloque()"
+      (selectFecha)="onSelectFecha($event)"
+      (selectSlot)="onSelectSlot($event)"
+      (validar)="onValidarHorario()"
+      (editar)="onEditar()"
+      (anterior)="goPrev()"
+      (siguiente)="goNext()" />
+  }
+
+  <!-- Step 3: Detalles de ítems (solo con el módulo itemsServicio) -->
+  @if (currentStep() === 3 && conItems()) {
+    <app-detalles-items
+      [capacidadRequerida]="capacidadEfectiva()"
+      [unidadCapacidad]="tipoSeleccionado()?.unidadCapacidad ?? ''"
+      [paso]="4"
+      [totalPasos]="totalPasos()"
+      [step1Complete]="step1Complete()"
+      [step2Complete]="step2Complete()"
+      (anterior)="goPrev()"
+      (confirmar)="onItemsConfirmados($event)" />
+  }
+
+</div>
+
+@if (showConfirm()) {
+  <app-confirmacion-reserva
+    [datos]="datosReserva()"
+    [error]="errorConfirmacion()"
+    [guardando]="guardandoConfirmacion()"
+    (confirmar)="onConfirmarReserva()"
+    (cerrar)="showConfirm.set(false); errorConfirmacion.set(null)" />
+}
+
+@if (showSuccess()) {
+  <app-exito-modal
+    titulo="¡Reserva Creada!"
+    [mensaje]="mensajeExito()"
+    [etiqueta]="'Código de ' + ('servicio' | term:'lower')"
+    [detalle]="servicioCreado()"
+    (cerrar)="onNuevaReserva()" />
+}
+
+@if (confirmExcepcion()) {
+  <app-mensaje-modal
+    tipo="advertencia"
+    titulo="Horario de Excepción Seleccionado"
+    [mensaje]="mensajeExcepcion()"
+    [confirmable]="true"
+    labelCancelar="Cancelar"
+    labelConfirmar="Sí, Continuar"
+    (cerrar)="confirmExcepcion.set(false)"
+    (confirmar)="onConfirmarExcepcion()" />
+}
+
+@if (modal()) {
+  <app-mensaje-modal
+    [tipo]="modal()!.tipo"
+    [titulo]="modal()!.titulo"
+    [mensaje]="modal()!.mensaje"
+    (cerrar)="modal.set(null)" />
+}
+}

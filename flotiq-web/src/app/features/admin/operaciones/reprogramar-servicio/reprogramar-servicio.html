@@ -1,0 +1,218 @@
+<div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-[620px] overflow-hidden">
+
+    <!-- Dark header -->
+    <div class="bg-[#101828] px-6 py-5">
+      <div class="flex items-center gap-3">
+        <lucide-angular [img]="CalendarIcon" class="size-5" color="white" [strokeWidth]="1.5" />
+        <div>
+          <h2 class="text-white text-[20px] font-bold">Gestión de Itinerario</h2>
+          <p class="text-[#9ca3af] text-[13px]">Servicio #{{ reserva().id }}</p>
+        </div>
+      </div>
+    </div>
+
+    @if (error()) {
+      <div class="px-6 pt-4">
+        <app-error-banner [mensaje]="error()!" />
+      </div>
+    }
+
+    <div class="p-6 flex flex-col gap-5">
+
+      <!-- KPI cards -->
+      <div class="grid grid-cols-3 gap-3">
+        <div class="bg-brand rounded-[10px] px-4 py-3 text-center">
+          <p class="text-brand-200 text-[11px]">Duración Estimada</p>
+          <p class="text-white text-[28px] font-bold leading-tight">{{ reserva().nroBloques }}</p>
+          <p class="text-brand-200 text-[11px]">Bloques Requeridos</p>
+        </div>
+        <div class="rounded-[10px] px-4 py-3 text-center flex flex-col items-center justify-center"
+          style="background: linear-gradient(135deg, #7c3aed, #5b21b6)">
+          <p class="text-[rgba(255,255,255,0.7)] text-[11px]">Carga a Trasladar</p>
+          <p class="text-white text-[28px] font-bold leading-tight">{{ reserva().capacidadRequerida }}</p>
+          <div class="flex items-center gap-1 mt-0.5">
+            <lucide-angular [img]="TruckIcon" class="size-3.5" color="rgba(255,255,255,0.7)" [strokeWidth]="1.5" />
+            <span class="text-[rgba(255,255,255,0.7)] text-[11px]">{{ reserva().tipoUnidad || ('capacidad' | term) }}</span>
+          </div>
+        </div>
+        <div class="bg-[#1e293b] rounded-[10px] px-4 py-3 text-center">
+          <p class="text-[#9ca3af] text-[11px]">Horario Actual</p>
+          <p class="text-white text-[24px] font-bold leading-tight">{{ horaInicioFormateada }}</p>
+          <p class="text-[#9ca3af] text-[11px]">{{ fechaServicioFormateada }}</p>
+        </div>
+      </div>
+
+      <!-- Date input -->
+      <div>
+        <label class="text-[#364153] text-[13px] font-medium mb-1.5 block">Seleccionar Nueva Fecha *</label>
+        <input type="date" [ngModel]="nuevaFecha()" (ngModelChange)="onFechaChange($event)" name="nuevaFecha"
+          class="w-full border rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none focus:border-brand cursor-pointer"
+          [class.border-[#e7000b]]="errores().nuevaFecha"
+          [class.border-[#d1d5dc]]="!errores().nuevaFecha" />
+        @if (errores().nuevaFecha) {
+          <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().nuevaFecha }}</p>
+        }
+      </div>
+
+      <!-- Slot grid -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <label class="text-[#364153] text-[13px] font-medium">Seleccionar Horario *</label>
+          @if (cargandoSlots()) {
+            <div class="flex items-center gap-1.5 text-[#9ca3af] text-[12px]">
+              <lucide-angular [img]="RefreshCwIcon" class="size-3.5 animate-spin" color="#9ca3af" [strokeWidth]="1.5" />
+              Cargando...
+            </div>
+          }
+        </div>
+
+        <!-- Legend -->
+        <div class="flex items-center gap-4 mb-3 flex-wrap">
+          <div class="flex items-center gap-1.5">
+            <div class="size-4 border-2 border-[#00c950] rounded bg-white"></div>
+            <span class="text-[11px] text-[#6a7282]">Disponible</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <div class="size-4 rounded bg-[#f3f4f6] border-2 border-dashed border-[#9ca3af]"></div>
+            <span class="text-[11px] text-[#6a7282]">Excepción / Emergencias</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <div class="size-4 rounded bg-brand border-2 border-brand"></div>
+            <span class="text-[11px] text-[#6a7282]">Seleccionado</span>
+          </div>
+        </div>
+
+        <!-- Slots -->
+        @if (!cargandoSlots() && slots().length > 0) {
+          <div class="grid grid-cols-8 gap-1.5">
+            @for (s of slots(); track $index; let i = $index) {
+              <button type="button" (click)="onClickSlot(i)"
+                class="flex items-center justify-center h-9 rounded-[8px] border-2 text-[11px] font-semibold transition-colors"
+                [class]="slotClass(s)">
+                {{ s.hora }}
+              </button>
+            }
+          </div>
+        }
+
+        @if (!cargandoSlots() && slots().length === 0) {
+          <div class="flex flex-col items-center gap-2 py-6 text-[#9ca3af]">
+            <lucide-angular [img]="CalendarIcon" class="size-8" color="#d1d5dc" [strokeWidth]="1" />
+            <p class="text-[13px]">No hay horarios disponibles para esta fecha</p>
+          </div>
+        }
+      </div>
+
+      @if (errores().slotSeleccionado) {
+        <p class="text-[#e7000b] text-[11px] -mt-2">{{ errores().slotSeleccionado }}</p>
+      }
+
+      <!-- Conflicto de bloques -->
+      @if (conflictoBloque()) {
+        <div class="bg-[#fff7ed] border border-[#f97316] rounded-[10px] px-4 py-2.5">
+          <div class="flex items-center gap-1.5">
+            <lucide-angular [img]="AlertTriangleIcon" class="size-4 shrink-0" color="#ea580c" [strokeWidth]="1.5" />
+            <span class="text-[#ea580c] text-[13px] font-bold">Conflicto de Bloques</span>
+          </div>
+          <p class="text-[#9a3412] text-[12px] mt-0.5">{{ conflictoBloque() }}</p>
+        </div>
+      }
+
+      <!-- Selected slot banner -->
+      @if (slotSeleccionado()) {
+        <div class="bg-brand-50 border border-brand-200 rounded-[10px] px-4 py-2.5">
+          <div class="flex items-center gap-1.5">
+            <lucide-angular [img]="ClockIcon" class="size-4" color="var(--brand-primary)" [strokeWidth]="1.5" />
+            <span class="text-brand text-[13px] font-semibold">
+              Horario Seleccionado: {{ slotSeleccionado()!.hora }}
+            </span>
+          </div>
+          <p class="text-[#6a7282] text-[12px] mt-0.5">
+            Nueva fecha: {{ nuevaFecha() }}
+            &nbsp;&mdash;&nbsp;{{ reserva().nroBloques }} bloque(s) a partir de esta hora
+          </p>
+        </div>
+      }
+
+      <!-- Advertencia slot excepción (visible al seleccionar un slot de excepción) -->
+      @if (slotEsExcepcion()) {
+        <div class="bg-[#f3f4f6] border border-[#9ca3af] rounded-[10px] px-4 py-2.5">
+          <div class="flex items-start gap-2">
+            <lucide-angular [img]="OctagonAlertIcon" class="size-4 mt-0.5 shrink-0" color="#6a7282" [strokeWidth]="1.5" />
+            <p class="text-[#364153] text-[12px]">
+              <strong>Excepción operativa:</strong> Los siguientes horarios se encuentran dentro de un periodo de excepción:
+              <strong>{{ horasExcepcionComprometidas() }}</strong>.
+              Los horarios de excepción solo se deben registrar en casos de emergencia.
+            </p>
+          </div>
+        </div>
+      }
+
+      <!-- Nota informativa (siempre visible) -->
+      <div class="bg-[#fffbeb] border border-[#ffd230] rounded-[10px] px-4 py-2.5">
+        <div class="flex items-start gap-2">
+          <lucide-angular [img]="AlertTriangleIcon" class="size-4 mt-0.5 shrink-0" color="#bb4d00" [strokeWidth]="1.5" />
+          <p class="text-[#bb4d00] text-[12px]">
+            <strong>Nota:</strong> Este cambio liberará los bloques de la fecha original y reservará los nuevos
+            bloques seleccionados.
+            En caso de que ya se haya asignado {{ 'unidad' | term:'lower' }} y {{ 'operador' | term:'lower' }}, estos serán liberados.
+            La operación se encontrará ahora en un estado 'Reservado' y pendiente de asignación.
+          </p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Advertencia excepción operativa (naranja) -->
+    @if (advertencia()) {
+      <div class="mx-6 mb-2 bg-[#fff7ed] border border-[#f97316] rounded-[10px] px-4 py-3 flex items-start gap-2">
+        <lucide-angular [img]="OctagonAlertIcon" class="size-4 mt-0.5 shrink-0" color="#ea580c" [strokeWidth]="1.5" />
+        <div>
+          <p class="text-[#9a3412] text-[13px] font-semibold">Excepción operativa</p>
+          <p class="text-[#9a3412] text-[12px] mt-0.5">{{ advertencia() }}</p>
+        </div>
+      </div>
+    }
+
+    <!-- </div> -->
+
+    <!-- Footer -->
+    <div class="px-6 py-4 border-t border-[#e5e7eb] flex gap-2">
+      <button type="button" (click)="cerrar.emit()"
+        class="flex-1 border border-[#d1d5dc] text-[#364153] text-[13px] font-medium rounded-[10px] h-10 hover:bg-[#f9fafb] transition-colors cursor-pointer">
+        Cancelar
+      </button>
+      <button type="button" (click)="limpiarSeleccion()"
+        class="flex-1 border border-[#d1d5dc] text-[#364153] text-[13px] font-medium rounded-[10px] h-10 flex items-center justify-center gap-1.5 hover:bg-[#f9fafb] transition-colors cursor-pointer">
+        <lucide-angular [img]="XCircleIcon" class="size-4" color="#6a7282" [strokeWidth]="1.5" />
+        Limpiar
+      </button>
+      <button type="button" (click)="onGuardar()" [disabled]="guardando()"
+        class="flex-1 bg-brand hover:bg-brand-hover disabled:opacity-50 disabled:cursor-not-allowed text-white text-[13px] font-semibold rounded-[10px] h-10 flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+        @if (guardando()) {
+          <lucide-angular [img]="RefreshCwIcon" class="size-4 animate-spin" color="white" [strokeWidth]="1.5" />
+          Guardando...
+        } @else {
+          <lucide-angular [img]="CheckCircle2Icon" class="size-4" color="white" [strokeWidth]="1.5" />
+          Guardar Reprogramación
+        }
+      </button>
+    </div>
+
+  </div>
+</div>
+
+@if (showConfirmacion()) {
+  <app-mensaje-modal
+    tipo="advertencia"
+    titulo="Confirmar Reprogramación"
+    [mensaje]="mensajeConfirmacion"
+    [confirmable]="true"
+    labelCancelar="Cancelar"
+    labelConfirmar="Sí, reprogramar"
+    (cerrar)="showConfirmacion.set(false)"
+    (confirmar)="showConfirmacion.set(false); onConfirmarModal()" />
+}
+
+

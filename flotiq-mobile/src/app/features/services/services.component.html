@@ -1,0 +1,88 @@
+<div class="services-page">
+  <app-header [userName]="userInfo.fullName" [servicesCount]="userInfo.assignedServicesCount" (refresh)="loadData()"></app-header>
+
+  <main class="main-content">
+    <div class="services-section">
+
+      <div *ngIf="isLoading && !hasLoadedOnce" class="loading">
+        <div class="spinner"></div>
+        <p>Cargando {{ 'servicios' | term | lowercase }}...</p>
+      </div>
+
+      <ng-container *ngIf="!isLoading && activeService as active">
+        <div class="active-label">
+          <span class="dot"></span>
+          <span>En Curso</span>
+        </div>
+
+        <div class="locked-hint">
+          <div class="locked-ico">
+            <i class="bi bi-lock" aria-hidden="true"></i>
+          </div>
+
+          <span class="locked-text">
+            Finaliza el {{ 'servicio' | term | lowercase }} actual para habilitar los demás
+          </span>
+        </div>
+
+        <app-service-card [service]="active"></app-service-card>
+      </ng-container>
+
+      <div class="section-header">
+        <div class="date-picker-wrap" (click)="openDatePicker()">
+          <i class="bi bi-calendar3"></i>
+          <span class="date-label">{{ dateLabel }}</span>
+          <i class="bi bi-chevron-down date-chevron"></i>
+
+          <input
+            #dateInput
+            id="fecha-servicio"
+            type="date"
+            class="date-input-hidden"
+            [value]="selectedDate"
+            [min]="minDate"
+            (change)="onDateChange($any($event.target).value)"
+          />
+        </div>
+      </div>
+
+      <div *ngIf="isRefreshingData" class="refresh-indicator">
+        <i class="bi bi-arrow-repeat rotating"></i>
+        Actualizando...
+      </div>
+
+      <!-- <div class="warning-banner" *ngIf="!isLoading && hasActiveService">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        Finaliza el servicio en curso antes de iniciar otro
+      </div> -->
+
+      <div *ngIf="!isLoading && upcomingServices.length === 0 && completedServices.length === 0" class="empty">
+        <p><i class="bi bi-inbox"></i> No hay {{ 'servicios' | term | lowercase }} disponibles</p>
+      </div>
+
+      <div *ngIf="!isLoading && upcomingServices.length > 0" class="services-list">
+        <app-service-card
+          *ngFor="let service of upcomingServices"
+          [service]="service"
+          [isLocked]="!!activeService && service.estado !== 'en-progreso'"
+        >
+        </app-service-card>
+      </div>
+
+      <ng-container *ngIf="!isLoading && completedServices.length > 0">
+        <div class="section-label completed-label">
+          <i class="bi bi-check-circle"></i>
+          <span>Completados</span>
+        </div>
+        <div class="services-list">
+          <app-service-card
+            *ngFor="let service of completedServices"
+            [service]="service"
+          >
+          </app-service-card>
+        </div>
+      </ng-container>
+
+    </div>
+  </main>
+</div>

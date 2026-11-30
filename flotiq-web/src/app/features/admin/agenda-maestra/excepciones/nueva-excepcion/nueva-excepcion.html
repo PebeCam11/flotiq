@@ -1,0 +1,198 @@
+<div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+  (mousedown)="cerrarSiFondo($event)">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-[520px] max-h-[90vh] flex flex-col overflow-hidden"
+    role="dialog" aria-modal="true">
+
+    <!-- Purple gradient header -->
+    <div class="px-6 py-5 flex items-center justify-between shrink-0"
+      style="background: linear-gradient(135deg, #5b21b6 0%, #7c3aed 100%)">
+      <div class="flex items-center gap-3">
+        <lucide-angular [img]="CalendarIcon" class="size-5" color="white" [strokeWidth]="1.5" />
+        <div>
+          <h2 class="text-white text-[20px] font-bold">Nueva Excepción</h2>
+          <p class="text-[#ddd6fe] text-[13px]">Configure un bloqueo en el calendario del sistema</p>
+        </div>
+      </div>
+      <button type="button" (click)="cerrar.emit()"
+        class="size-8 flex items-center justify-center rounded-lg hover:bg-white/20 transition-colors cursor-pointer">
+        <lucide-angular [img]="XIcon" class="size-5" color="white" [strokeWidth]="1.5" />
+      </button>
+    </div>
+
+    <div class="flex-1 min-h-0 overflow-y-auto">
+    @if (errorModal()) {
+      <div class="px-6 pt-4">
+        <app-error-banner [mensaje]="errorModal()!" />
+      </div>
+    }
+
+    <div class="p-6 flex flex-col gap-4">
+
+      <!-- Warning banner -->
+      <div class="bg-[#fff7ed] border border-[#fed7aa] rounded-[10px] px-4 py-3">
+        <div class="flex items-center gap-2 mb-1">
+          <lucide-angular [img]="AlertTriangleIcon" class="size-4" color="#c2410c" [strokeWidth]="1.5" />
+          <span class="text-[#c2410c] text-[12px] font-bold uppercase tracking-wider">Alcance de Bloqueo</span>
+        </div>
+        <p class="text-[#9a3412] text-[13px]">
+          Para <strong class="text-[#c2410c]">Clientes (Online)</strong> se realizará el bloqueo y para <strong class="text-[#c2410c]">Administradores</strong> se mostrará el aviso respectivo
+        </p>
+      </div>
+
+      <!-- Fecha de la Excepción -->
+      <div>
+        <label class="text-[#364153] text-[13px] font-medium mb-1.5 block">Fecha de la Excepción *</label>
+        <input type="date" [ngModel]="fecha()" (ngModelChange)="fecha.set($event)" name="fecha"
+          [min]="hoyMin"
+          class="w-full border rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none focus:border-[#7c3aed]"
+          [class.border-[#e7000b]]="errores().fecha"
+          [class.border-[#d1d5dc]]="!errores().fecha" />
+        @if (errores().fecha) {
+          <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().fecha }}</p>
+        }
+      </div>
+
+      <!-- Motivo de Excepción -->
+      <div>
+        <label class="text-[#364153] text-[13px] font-medium mb-1.5 block">Motivo de Excepción *</label>
+        <select [ngModel]="motivo()" (ngModelChange)="motivo.set($event)" name="motivo"
+          class="w-full border border-[#d1d5dc] rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none focus:border-[#7c3aed] bg-white cursor-pointer">
+          @for (t of tiposExcepcion; track t) {
+            <option [value]="t">{{ t }}</option>
+          }
+        </select>
+        <p class="text-[#9ca3af] text-[11px] mt-1">Seleccione el tipo de excepción desde las opciones predefinidas</p>
+      </div>
+
+      <!-- Alcance Temporal -->
+      <div>
+        <label class="text-[#364153] text-[13px] font-medium mb-1.5 block">Alcance Temporal *</label>
+        <select [ngModel]="alcance()" (ngModelChange)="alcance.set($event); tiempoInicio.set(''); tiempoFinal.set('')" name="alcance"
+          class="w-full border border-[#d1d5dc] rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none focus:border-[#7c3aed] bg-white cursor-pointer">
+          <option value="Día Completo">Día Completo (00:00 - 23:59)</option>
+          <option value="Rango de Horas Específico">Rango de Horas Específico</option>
+        </select>
+      </div>
+
+      <!-- Rango de Horas (conditional) -->
+      @if (alcance() === 'Rango de Horas Específico') {
+        <div class="bg-[#f5f3ff] border border-[#ddd6fe] rounded-[10px] p-4 flex flex-col gap-3">
+          <div class="flex items-center gap-2">
+            <lucide-angular [img]="ClockIcon" class="size-4" color="#7c3aed" [strokeWidth]="1.5" />
+            <span class="text-[#7c3aed] text-[13px] font-semibold">Rango de Aplicación (Horas)</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-[#364153] text-[12px] font-medium mb-1.5 block">Desde *</label>
+              <select [ngModel]="tiempoInicio()" (ngModelChange)="tiempoInicio.set($event)" name="tiempoInicio"
+                class="w-full border rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none focus:border-[#7c3aed] bg-white cursor-pointer"
+                [class.border-[#e7000b]]="errores().tiempoInicio"
+                [class.border-[#ddd6fe]]="!errores().tiempoInicio">
+                <option value="">-- Seleccione --</option>
+                @for (h of horas; track h) {
+                  <option [value]="h">{{ h }}</option>
+                }
+              </select>
+              @if (errores().tiempoInicio) {
+                <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().tiempoInicio }}</p>
+              }
+            </div>
+            <div>
+              <label class="text-[#364153] text-[12px] font-medium mb-1.5 block">Hasta *</label>
+              <select [ngModel]="tiempoFinal()" (ngModelChange)="tiempoFinal.set($event)" name="tiempoFinal"
+                class="w-full border rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none focus:border-[#7c3aed] bg-white cursor-pointer"
+                [class.border-[#e7000b]]="errores().tiempoFinal"
+                [class.border-[#ddd6fe]]="!errores().tiempoFinal">
+                <option value="">-- Seleccione --</option>
+                @for (h of horas; track h) {
+                  <option [value]="h">{{ h }}</option>
+                }
+              </select>
+              @if (errores().tiempoFinal) {
+                <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().tiempoFinal }}</p>
+              }
+            </div>
+          </div>
+          <!-- <div class="bg-[#fffbeb] border border-[#fde68a] rounded-[8px] px-3 py-2 flex items-start gap-2">
+            <lucide-angular [img]="AlertTriangleIcon" class="size-3.5 shrink-0 mt-0.5" color="#d97706" [strokeWidth]="1.5" />
+            <p class="text-[#92400e] text-[11px]">
+              Restricción: Solo se permiten horas completas (bloques de 1 hora) para garantizar compatibilidad con los slots de servicio del sistema.
+            </p>
+          </div> -->
+        </div>
+      }
+
+      <!-- Descripción del Motivo -->
+      <div>
+        <label class="text-[#364153] text-[13px] font-medium mb-1.5 block">Descripción del Motivo *</label>
+        <textarea [ngModel]="descripcionMotivo()" (ngModelChange)="descripcionMotivo.set($event)" name="descripcionMotivo"
+          placeholder="Ej: Día feriado nacional - Sin operación de servicios"
+          rows="3" maxlength="100"
+          class="w-full border rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none focus:border-[#7c3aed] resize-none"
+          [class.border-[#e7000b]]="errores().descripcionMotivo"
+          [class.border-[#d1d5dc]]="!errores().descripcionMotivo"></textarea>
+        <div class="flex items-center justify-between mt-1">
+          <span class="text-[#9ca3af] text-[11px]">Describa brevemente el motivo de esta excepción para referencia interna</span>
+          <span class="text-[11px]" [class.text-[#e7000b]]="descripcionMotivo().length > 90" [class.text-[#9ca3af]]="descripcionMotivo().length <= 90">
+            {{ descripcionMotivo().length }}/100
+          </span>
+        </div>
+        @if (errores().descripcionMotivo) {
+          <p class="text-[#e7000b] text-[11px] mt-0.5">{{ errores().descripcionMotivo }}</p>
+        }
+      </div>
+
+      <!-- Resumen de Configuración -->
+      <div class="bg-[#f9fafb] border border-[#e5e7eb] rounded-[10px] px-4 py-3">
+        <p class="text-[#6a7282] text-[11px] font-bold uppercase tracking-wider mb-2">Resumen de Configuración</p>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <p class="text-[#9ca3af] text-[11px]">Fecha:</p>
+            <p class="text-[#101828] text-[13px] font-semibold">{{ fecha() || 'No seleccionada' }}</p>
+          </div>
+          <div>
+            <p class="text-[#9ca3af] text-[11px]">Motivo:</p>
+            <p class="text-[#101828] text-[13px] font-semibold">{{ motivo() }}</p>
+          </div>
+          <div>
+            <p class="text-[#9ca3af] text-[11px]">Alcance:</p>
+            <p class="text-[#101828] text-[13px] font-semibold">{{ alcance() }}</p>
+          </div>
+          <div>
+            <p class="text-[#9ca3af] text-[11px]">Horario:</p>
+            <p class="text-[#101828] text-[13px] font-semibold">
+              @if (alcance() === 'Día Completo') {
+                00:00 – 23:59
+              } @else if (tiempoInicio() && tiempoFinal()) {
+                {{ tiempoInicio() }} – {{ tiempoFinal() }}
+              } @else {
+                No definido
+              }
+            </p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    </div>
+
+    <!-- Footer buttons -->
+    <div class="px-6 py-4 border-t border-[#e5e7eb] flex gap-3 shrink-0">
+      <button type="button" (click)="cerrar.emit()"
+        class="flex-1 border border-[#d1d5dc] text-[#364153] text-[14px] font-medium rounded-[10px] h-10 hover:bg-[#f9fafb] transition-colors cursor-pointer">
+        Cancelar
+      </button>
+      <button type="button" (click)="onGuardar()" [disabled]="guardando()"
+        class="flex-1 disabled:opacity-50 disabled:cursor-not-allowed text-white text-[14px] font-semibold rounded-[10px] h-10 transition-colors cursor-pointer flex items-center justify-center gap-2"
+        style="background: linear-gradient(135deg, #5b21b6 0%, #7c3aed 100%)">
+        @if (guardando()) {
+          <lucide-angular [img]="LoaderIcon" class="size-4 animate-spin" color="white" [strokeWidth]="1.5" />
+          Guardando...
+        } @else {
+          Guardar Excepción
+        }
+      </button>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,105 @@
+<div class="p-4 md:p-8 flex flex-col gap-6 bg-[#f9fafb] min-h-full">
+
+  <!-- Header -->
+  <div>
+    <h1 class="text-[#101828] text-[30px] font-bold">Agenda Maestra</h1>
+    <p class="text-[#4a5565] text-[14px] mt-0.5">Configuración de horarios regulares y excepciones del sistema</p>
+  </div>
+
+  <!-- Estado de Reservas Online Banner -->
+  <div class="rounded-[14px] px-6 py-4 flex flex-wrap items-start justify-between gap-3 transition-colors"
+    [style.background]="reservasActivo()
+      ? 'linear-gradient(135deg, #00a63e 0%, #008236 100%)'
+      : 'linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)'">
+    <div class="flex items-center gap-4">
+      <div class="size-10 bg-[rgba(255,255,255,0.2)] rounded-full flex items-center justify-center shrink-0">
+        <lucide-angular [img]="ClockIcon" class="size-5" color="white" [strokeWidth]="1.5" />
+      </div>
+      <div>
+        <p class="text-white text-[18px] font-bold">Estado de Reservas Online</p>
+        <p class="text-[13px]" [class.text-[#dcfce7]]="reservasActivo()" [class.text-[#fee2e2]]="!reservasActivo()">
+          @if (reservasActivo()) {
+            Panel de Clientes ACTIVO - Los clientes pueden reservar
+          } @else {
+            Panel de Clientes INACTIVO - Las reservas están suspendidas
+          }
+        </p>
+      </div>
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="text-white text-[16px] font-bold">{{ reservasActivo() ? 'ACTIVO' : 'INACTIVO' }}</span>
+      <button type="button" (click)="onToggleReservasActivo()" [disabled]="guardandoToggle()"
+        class="relative flex items-center h-8 w-14 rounded-full transition-colors cursor-pointer shrink-0 disabled:opacity-60 disabled:cursor-not-allowed"
+        role="switch" [attr.aria-checked]="reservasActivo()"
+        [attr.aria-label]="reservasActivo() ? 'Desactivar reservas online' : 'Activar reservas online'"
+        [class.bg-[rgba(255,255,255,0.9)]]="reservasActivo()"
+        [class.bg-[rgba(0,0,0,0.3)]]="!reservasActivo()"
+        [class.ring-1]="!reservasActivo()"
+        [class.ring-[rgba(255,255,255,0.5)]]="!reservasActivo()">
+        <div class="absolute size-6 rounded-full shadow transition-transform"
+          [class.bg-[#00a63e]]="reservasActivo()"
+          [class.bg-[#e5e7eb]]="!reservasActivo()"
+          [class.translate-x-7]="reservasActivo()"
+          [class.translate-x-1]="!reservasActivo()"></div>
+      </button>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="bg-white border border-[#e5e7eb] rounded-[14px] overflow-hidden shadow-sm">
+    <div class="flex border-b border-[#e5e7eb]">
+      <button type="button" (click)="tab.set('horarios')"
+        class="flex-1 flex items-center justify-center gap-2 h-12 text-[14px] font-semibold transition-colors cursor-pointer border-b-2"
+        [class.border-brand]="tab() === 'horarios'"
+        [class.text-brand]="tab() === 'horarios'"
+        [class.border-transparent]="tab() !== 'horarios'"
+        [class.text-[#6a7282]]="tab() !== 'horarios'">
+        <lucide-angular [img]="ClockIcon" class="size-4" [color]="tab() === 'horarios' ? 'var(--brand-primary)' : '#6a7282'" [strokeWidth]="1.5" />
+        Horarios Regulares
+      </button>
+      <button type="button" (click)="tab.set('excepciones')"
+        class="flex-1 flex items-center justify-center gap-2 h-12 text-[14px] font-semibold transition-colors cursor-pointer border-b-2"
+        [class.border-brand]="tab() === 'excepciones'"
+        [class.text-brand]="tab() === 'excepciones'"
+        [class.border-transparent]="tab() !== 'excepciones'"
+        [class.text-[#6a7282]]="tab() !== 'excepciones'">
+        <lucide-angular [img]="CalendarIcon" class="size-4" [color]="tab() === 'excepciones' ? 'var(--brand-primary)' : '#6a7282'" [strokeWidth]="1.5" />
+        Excepciones
+      </button>
+    </div>
+
+    @if (tab() === 'horarios') {
+      @if (cargandoHorarios()) {
+        <div class="flex items-center justify-center gap-2 py-14 text-[#6a7282]">
+          <lucide-angular [img]="LoaderIcon" class="size-5 animate-spin" color="var(--brand-primary)" [strokeWidth]="1.5" />
+          <span class="text-[14px]">Cargando horarios...</span>
+        </div>
+      } @else {
+        <app-horarios-regulares [horarios]="horarios()" [guardando]="guardando()" (guardar)="onGuardarHorarios($event)" />
+      }
+    }
+
+    @if (tab() === 'excepciones') {
+      <app-excepciones />
+    }
+  </div>
+
+</div>
+
+@if (showExito()) {
+  <app-exito-modal
+    [titulo]="tituloExito()"
+    [mensaje]="mensajeExito()"
+    [etiqueta]="etiquetaExito()"
+    [detalle]="detalleExito()"
+    labelCerrar="Aceptar"
+    (cerrar)="showExito.set(false)" />
+}
+
+@if (errorEstado()) {
+  <app-mensaje-modal
+    [tipo]="errorEstado()!.tipo"
+    [titulo]="errorEstado()!.titulo"
+    [mensaje]="errorEstado()!.mensaje"
+    (cerrar)="errorEstado.set(null)" />
+}

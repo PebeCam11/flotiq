@@ -1,0 +1,107 @@
+<div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-[480px] overflow-hidden">
+
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-[#16a34a] to-[#15803d] px-6 py-5 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="size-10 bg-white/20 rounded-xl flex items-center justify-center shrink-0">
+          <lucide-angular [img]="CheckCircleIcon" class="size-5" color="white" [strokeWidth]="2" />
+        </div>
+        <div>
+          <h2 class="text-white text-[20px] font-bold leading-tight">Cierre de {{ 'mantenimiento' | term:'lower' }}</h2>
+          <p class="text-white/80 text-[13px] mt-0.5">Retorno a Operativa — Complete los datos obligatorios</p>
+        </div>
+      </div>
+      <button type="button" (click)="cerrar.emit()"
+        class="size-8 flex items-center justify-center rounded-lg hover:bg-white/20 transition-colors cursor-pointer shrink-0">
+        <lucide-angular [img]="XIcon" class="size-5" color="white" [strokeWidth]="1.5" />
+      </button>
+    </div>
+
+    @if (errorMsg()) {
+      <div class="px-6 pt-4">
+        <app-error-banner [mensaje]="errorMsg()!" />
+      </div>
+    }
+
+    <div class="p-6 flex flex-col gap-5">
+
+      <!-- Unidad info -->
+      <div class="bg-brand-50 border border-[#bfdbfe] rounded-[12px] px-4 py-3">
+        <p class="text-[#1d4ed8] text-[12px] font-semibold mb-0.5">Unidad:</p>
+        <p class="text-[#1d4ed8] text-[15px] font-bold">{{ unidad().codigo }} — {{ unidad().marca }} {{ unidad().modelo }}</p>
+      </div>
+
+      <!-- Nombre Responsable -->
+      <div>
+        <div class="flex justify-between items-center mb-1.5">
+          <label class="text-[#364153] text-[13px] font-medium">Nombre del Responsable *</label>
+          <span class="text-[11px]"
+            [class.text-[#e7000b]]="nombreResponsable().length > 50"
+            [class.text-[#e17100]]="nombreResponsable().length > 40 && nombreResponsable().length <= 50"
+            [class.text-[#9ca3af]]="nombreResponsable().length <= 40">
+            {{ nombreResponsable().length }}/50
+          </span>
+        </div>
+        <input type="text" [ngModel]="nombreResponsable()" (ngModelChange)="nombreResponsable.set($event)" name="nombreResponsable"
+          placeholder="Ej: Carlos Gómez" maxlength="50"
+          class="w-full border rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none transition-colors"
+          [class.border-[#e7000b]]="errores().nombreResponsable"
+          [class.border-[#d1d5dc]]="!errores().nombreResponsable"
+          [class.focus:border-[#16a34a]]="!errores().nombreResponsable" />
+        @if (errores().nombreResponsable) {
+          <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().nombreResponsable }}</p>
+        }
+      </div>
+
+      <!-- Kilometraje -->
+      <div>
+        <label class="text-[#364153] text-[13px] font-medium mb-1.5 block">
+          {{ 'lecturaMantenimiento' | term }} actual * <span class="text-[#6a7282] font-normal">(Manual)</span>
+        </label>
+        <input type="number" [ngModel]="kilometraje()" (ngModelChange)="kilometraje.set(+$event || null)" name="kilometraje"
+          placeholder="45320" min="1" step="1"
+          class="w-full border rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none transition-colors"
+          [class.border-[#e7000b]]="errores().kilometraje"
+          [class.border-[#d1d5dc]]="!errores().kilometraje"
+          [class.focus:border-[#16a34a]]="!errores().kilometraje" />
+        @if (errores().kilometraje) {
+          <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().kilometraje }}</p>
+        } @else {
+          <p class="text-[#6a7282] text-[12px] mt-1">Registre el valor exacto de {{ 'lecturaMantenimiento' | term:'lower' }}</p>
+        }
+      </div>
+
+      <!-- Nota -->
+      <div>
+        <label class="text-[#364153] text-[13px] font-medium mb-1.5 block">
+          Nota de Retorno * <span class="text-[#6a7282] font-normal">(Descripción del trabajo realizado)</span>
+        </label>
+        <textarea [ngModel]="nota()" (ngModelChange)="nota.set($event)" name="nota" rows="4"
+          placeholder="Ej: Cambio de aceite, revisión de frenos, alineación y balanceo completado"
+          class="w-full border rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none transition-colors resize-none"
+          [class.border-[#e7000b]]="errores().nota"
+          [class.border-[#d1d5dc]]="!errores().nota"
+          [class.focus:border-[#16a34a]]="!errores().nota"></textarea>
+        @if (errores().nota) {
+          <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().nota }}</p>
+        }
+      </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="px-6 py-4 border-t border-[#e5e7eb] flex gap-3">
+      <button type="button" (click)="cerrar.emit()" [disabled]="guardando()"
+        class="flex-1 border border-[#d1d5dc] text-[#364153] text-[14px] font-medium rounded-[10px] h-10 hover:bg-[#f9fafb] disabled:opacity-50 transition-colors cursor-pointer">
+        Cancelar
+      </button>
+      <button type="button" (click)="onConfirmar()" [disabled]="guardando()"
+        class="flex-1 flex items-center justify-center gap-2 bg-brand hover:bg-brand-hover disabled:opacity-50 disabled:cursor-not-allowed text-white text-[14px] font-semibold rounded-[10px] h-10 transition-colors cursor-pointer">
+        <lucide-angular [img]="CheckCircleIcon" class="size-4" color="white" [strokeWidth]="2" />
+        @if (guardando()) { Guardando... } @else { Guardar Retorno }
+      </button>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,140 @@
+.app-header {
+  position: relative;
+  color: #fff;
+}
+
+.app-header.default {
+  padding: 2.5rem 1rem 1rem;
+}
+
+.app-header.detail,
+.app-header.service-detail,
+.app-header.history {
+  padding: 1rem 1rem 1rem;
+}
+
+.refresh-btn {
+  position: absolute;
+  bottom: 0.75rem;
+  right: 1rem;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.2s;
+
+  i { font-size: 16px; }
+
+  &:active { background: rgba(255, 255, 255, 0.3); }
+
+  &.spinning i {
+    animation: spin 0.7s linear;
+  }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.app-header.default,
+.app-header.history,
+.app-header.detail,
+.app-header.service-detail {
+  background: var(--brand-primary);
+}
+
+.header-content {
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.service-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.service-label {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  opacity: 0.95;
+}
+
+.service-code-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 12px;
+
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.service-status-row {
+  margin-top: 10px;
+}
+
+.service-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  padding: 9px 14px;
+  border-radius: 999px;
+
+  background: #f5f3ff;
+  color: #6d28d9;
+  border: 1px solid #ddd6fe;
+
+  font-weight: 700;
+  font-size: 15px;
+
+  i {
+    font-size: 16px;
+    line-height: 1;
+    opacity: 0.95;
+  }
+}
+.service-status-pill.en-progreso {
+  background: var(--brand-primary-soft);
+  color: var(--brand-primary-dark);
+  border: 1px solid var(--brand-primary-border);
+}
+.service-status-pill.completado {
+  background: #ecfdf5;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #4ade80;
+}
+
+.header-title {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.7rem;
+}
+
+.header-subtitle {
+  margin: 0.25rem 0 0;
+  opacity: 0.9;
+  font-weight: 600;
+  font-size: 1rem;
+}

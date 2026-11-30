@@ -1,0 +1,15 @@
+@api = http://localhost:5016/api
+
+### Configuración pública de la empresa (marca, terminología, módulos)
+GET {{api}}/Empresa/configuracion
+Accept: application/json
+
+### Login administrador (copie el token de la respuesta)
+POST {{api}}/Auth/login
+Content-Type: application/json
+
+{ "identificador": "admin@flotiq.app", "contrasena": "Flotiq2026!" }
+
+### Tipos de unidad (reemplace <token>)
+GET {{api}}/TiposUnidad?estado=ACTIVO
+Authorization: Bearer <token>

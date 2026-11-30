@@ -1,0 +1,314 @@
+<div class="p-4 md:p-8 flex flex-col gap-6 bg-[#f9fafb] min-h-full">
+
+  <!-- Header -->
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <h1 class="text-[#101828] text-[30px] font-bold">Personalización</h1>
+      <p class="text-[#4a5565] text-[14px] mt-0.5">Marca, moneda, textos y módulos de esta instalación</p>
+    </div>
+    <button type="button" (click)="guardar()" [disabled]="guardando()"
+      class="flex items-center gap-2 bg-brand text-white text-[14px] font-semibold rounded-[10px] px-4 h-10 hover:bg-brand-hover disabled:opacity-50 transition-colors cursor-pointer">
+      <lucide-angular [img]="SaveIcon" class="size-4" color="white" [strokeWidth]="1.5" />
+      @if (guardando()) { Guardando... } @else { Guardar cambios }
+    </button>
+  </div>
+
+  @if (error()) { <app-error-banner [mensaje]="error()" /> }
+
+  <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+
+    <div class="xl:col-span-2 flex flex-col gap-6">
+
+      <!-- Identidad -->
+      <section class="bg-white border border-[#e5e7eb] rounded-[14px] shadow-sm p-6 flex flex-col gap-4">
+        <div class="flex items-center gap-2">
+          <lucide-angular [img]="Building2Icon" class="size-5" color="var(--brand-primary)" [strokeWidth]="1.5" />
+          <h2 class="text-[#101828] text-[18px] font-bold">Identidad</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="text-[#364153] text-[13px] font-medium mb-1.5 block">Nombre comercial *</label>
+            <input type="text" maxlength="100" [ngModel]="form().nombreComercial" (ngModelChange)="set('nombreComercial', $event)" name="nombreComercial"
+              class="w-full border border-[#d1d5dc] rounded-[10px] px-3 py-2.5 text-[14px] focus:outline-none focus:border-brand" />
+          </div>
+          <div>
+            <label class="text-[#364153] text-[13px] font-medium mb-1.5 block">Rubro (vertical)</label>
+            <select [ngModel]="form().vertical" (ngModelChange)="set('vertical', $event)" name="vertical"
+              class="w-full border border-[#d1d5dc] rounded-[10px] px-3 py-2.5 text-[14px] bg-white focus:outline-none focus:border-brand cursor-pointer">
+              @for (v of verticales; track v.valor) {
+                <option [value]="v.valor">{{ v.etiqueta }}</option>
+              }
+            </select>
+          </div>
+          <div>
+            <label class="text-[#364153] text-[13px] font-medium mb-1.5 block">Razón social</label>
+            <input type="text" maxlength="150" [ngModel]="form().razonSocial" (ngModelChange)="set('razonSocial', $event)" name="razonSocial"
+              class="w-full border border-[#d1d5dc] rounded-[10px] px-3 py-2.5 text-[14px] focus:outline-none focus:border-brand" />
+          </div>
+          <div>
+            <label class="text-[#364153] text-[13px] font-medium mb-1.5 block">Identificación fiscal</label>
+            <input type="text" maxlength="20" [ngModel]="form().identificacionFiscal" (ngModelChange)="set('identificacionFiscal', $event)" name="identificacionFiscal"
+              placeholder="RUC, NIT, RFC..."
+              class="w-full border border-[#d1d5dc] rounded-[10px] px-3 py-2.5 text-[14px] focus:outline-none focus:border-brand" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="text-[#364153] text-[13px] font-medium mb-1.5 block">Eslogan</label>
+            <input type="text" maxlength="150" [ngModel]="form().eslogan" (ngModelChange)="set('eslogan', $event)" name="eslogan"
+              class="w-full border border-[#d1d5dc] rounded-[10px] px-3 py-2.5 text-[14px] focus:outline-none focus:border-brand" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="text-[#364153] text-[13px] font-medium mb-1.5 block">URL del logo</label>
+            <input type="url" [ngModel]="form().logoUrl" (ngModelChange)="set('logoUrl', $event)" name="logoUrl"
+              placeholder="https://..."
+              class="w-full border border-[#d1d5dc] rounded-[10px] px-3 py-2.5 text-[14px] focus:outline-none focus:border-brand" />
+            <p class="text-[#9ca3af] text-[11px] mt-1">Si se deja vacío se muestra el ícono del rubro.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Colores -->
+      <section class="bg-white border border-[#e5e7eb] rounded-[14px] shadow-sm p-6 flex flex-col gap-4">
+        <div class="flex items-center gap-2">
+          <lucide-angular [img]="PaletteIcon" class="size-5" color="var(--brand-primary)" [strokeWidth]="1.5" />
+          <h2 class="text-[#101828] text-[18px] font-bold">Colores</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          @for (c of [
+            { campo: 'colorPrimario', etiqueta: 'Primario', ayuda: 'Botones, enlaces y selección' },
+            { campo: 'colorSecundario', etiqueta: 'Secundario', ayuda: 'Fondo de la barra lateral' },
+            { campo: 'colorAcento', etiqueta: 'Acento', ayuda: 'Detalles destacados' }
+          ]; track c.campo) {
+            <div>
+              <label class="text-[#364153] text-[13px] font-medium mb-1.5 block">{{ c.etiqueta }}</label>
+              <div class="flex items-center gap-2">
+                <input type="color" [ngModel]="$any(form())[c.campo]" (ngModelChange)="set($any(c.campo), $event)" [name]="c.campo + '_picker'"
+                  class="size-10 rounded-[8px] border border-[#d1d5dc] cursor-pointer p-0.5 bg-white" />
+                <input type="text" maxlength="7" [ngModel]="$any(form())[c.campo]" (ngModelChange)="set($any(c.campo), $event)" [name]="c.campo"
+                  class="flex-1 border rounded-[10px] px-3 py-2 text-[14px] font-mono uppercase focus:outline-none focus:border-brand"
+                  [class.border-[#e7000b]]="!colorValido($any(form())[c.campo])"
+                  [class.border-[#d1d5dc]]="colorValido($any(form())[c.campo])" />
+              </div>
+              <p class="text-[#9ca3af] text-[11px] mt-1">{{ c.ayuda }}</p>
+            </div>
+          }
+        </div>
+
+        <!-- Colores de texto -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#f3f4f6]">
+          @for (t of [
+            { campo: 'colorTextoPrimario', fondo: 'colorPrimario', etiqueta: 'Texto sobre el primario', ayuda: 'Botones y opción activa del menú' },
+            { campo: 'colorTextoSecundario', fondo: 'colorSecundario', etiqueta: 'Texto de la barra lateral', ayuda: 'Opciones del menú, nombre y usuario' }
+          ]; track t.campo) {
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-[#364153] text-[13px] font-medium">{{ t.etiqueta }}</label>
+                <label class="flex items-center gap-1.5 text-[12px] text-[#6a7282] cursor-pointer">
+                  <input type="checkbox" class="size-3.5 accent-brand cursor-pointer" [name]="t.campo + '_auto'"
+                    [ngModel]="$any(form())[t.campo] === null" (ngModelChange)="setTextoAuto($any(t.campo), $any(t.fondo), $event)" />
+                  Automático
+                </label>
+              </div>
+              <div class="flex items-center gap-2">
+                <input type="color" [name]="t.campo + '_picker'" [disabled]="$any(form())[t.campo] === null"
+                  [ngModel]="colorTextoEfectivo($any(t.campo), $any(t.fondo))" (ngModelChange)="set($any(t.campo), $event.toUpperCase())"
+                  class="size-10 rounded-[8px] border border-[#d1d5dc] cursor-pointer p-0.5 bg-white disabled:opacity-50 disabled:cursor-not-allowed" />
+                <div class="flex-1 h-10 rounded-[10px] flex items-center gap-2 px-3 text-[14px] font-semibold border border-black/5"
+                  [style.background]="$any(form())[t.fondo]" [style.color]="colorTextoEfectivo($any(t.campo), $any(t.fondo))">
+                  <lucide-angular [img]="TypeIcon" class="size-4" color="currentColor" [strokeWidth]="2" />
+                  Vista previa
+                </div>
+              </div>
+              <p class="text-[#9ca3af] text-[11px] mt-1">
+                {{ t.ayuda }}.
+                @if ($any(form())[t.campo] === null) { Se usa blanco o negro según el contraste con el fondo. }
+              </p>
+            </div>
+          }
+        </div>
+      </section>
+
+      <!-- Moneda y región -->
+      <section class="bg-white border border-[#e5e7eb] rounded-[14px] shadow-sm p-6 flex flex-col gap-4">
+        <div class="flex items-center gap-2">
+          <lucide-angular [img]="CoinsIcon" class="size-5" color="var(--brand-primary)" [strokeWidth]="1.5" />
+          <h2 class="text-[#101828] text-[18px] font-bold">Moneda y región</h2>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="text-[#364153] text-[13px] font-medium mb-1.5 block" for="moneda">Moneda</label>
+            <select id="moneda" name="moneda" [ngModel]="form().moneda" (ngModelChange)="cambiarMoneda($event)"
+              class="w-full border border-[#d1d5dc] rounded-[10px] px-3 py-2.5 text-[14px] bg-white focus:outline-none focus:border-brand cursor-pointer">
+              @if (!monedaEnCatalogo()) { <option [value]="form().moneda">{{ form().moneda }}</option> }
+              @for (m of monedas; track m.codigo) {
+                <option [value]="m.codigo">{{ m.codigo }} · {{ m.nombre }} ({{ m.simbolo }})</option>
+              }
+            </select>
+          </div>
+          <div>
+            <label class="text-[#364153] text-[13px] font-medium mb-1.5 block">Símbolo <span class="text-[#9ca3af] font-normal">(editable)</span></label>
+            <input type="text" maxlength="5" [ngModel]="form().simboloMoneda" (ngModelChange)="set('simboloMoneda', $event)" name="simbolo" placeholder="$"
+              class="w-full border border-[#d1d5dc] rounded-[10px] px-3 py-2.5 text-[14px] focus:outline-none focus:border-brand" />
+          </div>
+          <div>
+            <label class="text-[#364153] text-[13px] font-medium mb-1.5 block" for="locale">Formato regional</label>
+            <select id="locale" name="locale" [ngModel]="form().locale" (ngModelChange)="set('locale', $event)"
+              class="w-full border border-[#d1d5dc] rounded-[10px] px-3 py-2.5 text-[14px] bg-white focus:outline-none focus:border-brand cursor-pointer">
+              @if (!localeEnCatalogo()) { <option [value]="form().locale">{{ form().locale }}</option> }
+              @for (l of locales; track l.codigo) {
+                <option [value]="l.codigo">{{ l.nombre }} · {{ l.codigo }}</option>
+              }
+            </select>
+          </div>
+          <div>
+            <label class="text-[#364153] text-[13px] font-medium mb-1.5 block" for="paisMapa">País del mapa</label>
+            <select id="paisMapa" name="paisMapa" [ngModel]="form().paisMapa" (ngModelChange)="set('paisMapa', $event)"
+              class="w-full border border-[#d1d5dc] rounded-[10px] px-3 py-2.5 text-[14px] bg-white focus:outline-none focus:border-brand cursor-pointer">
+              @if (!paisEnCatalogo()) { <option [value]="form().paisMapa">{{ form().paisMapa }}</option> }
+              @for (p of paises; track p.codigo) {
+                <option [value]="p.codigo">{{ p.nombre }} ({{ p.codigo.toUpperCase() }})</option>
+              }
+            </select>
+          </div>
+        </div>
+        <p class="text-[#6a7282] text-[12px]">Vista previa: <strong class="text-[#101828]">{{ ejemploMoneda() }}</strong> · {{ ejemploFecha() }}. Al elegir la moneda se sugiere su símbolo. El país limita la búsqueda de direcciones en Google Maps.</p>
+
+        <label class="flex items-start gap-3 border border-[#e5e7eb] rounded-[12px] p-4 cursor-pointer hover:bg-[#fafafa]">
+          <input type="checkbox" [ngModel]="form().cobroPorCapacidad" (ngModelChange)="set('cobroPorCapacidad', $event)" name="cobroPorCapacidad"
+            class="size-4 mt-0.5 accent-brand cursor-pointer" />
+          <span>
+            <span class="text-[#101828] text-[14px] font-semibold block">Cobrar por capacidad</span>
+            <span class="text-[#6a7282] text-[12px] block mt-0.5">
+              Activado: costo = (tarifa por km × km + tarifa base) × capacidad requerida, y se pide un formulario de ítem por cada unidad de capacidad.
+              Desactivado: costo = tarifa por km × km + tarifa base, y los ítems se agregan libremente.
+            </span>
+          </span>
+        </label>
+      </section>
+
+      <!-- Terminología -->
+      <section class="bg-white border border-[#e5e7eb] rounded-[14px] shadow-sm p-6 flex flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <lucide-angular [img]="TypeIcon" class="size-5" color="var(--brand-primary)" [strokeWidth]="1.5" />
+            <h2 class="text-[#101828] text-[18px] font-bold">Terminología</h2>
+          </div>
+          <button type="button" (click)="restablecerTerminos()"
+            class="flex items-center gap-1.5 border border-[#d1d5dc] text-[#364153] text-[13px] font-medium rounded-[10px] px-3 h-9 hover:bg-[#f9fafb] transition-colors cursor-pointer">
+            <lucide-angular [img]="RotateCcwIcon" class="size-4" color="#364153" [strokeWidth]="1.5" />
+            Restablecer textos por defecto
+          </button>
+        </div>
+        <p class="text-[#6a7282] text-[12px] -mt-2">Palabras que se muestran en toda la aplicación. Un campo vacío usa el valor por defecto.</p>
+        @for (g of gruposTerminos; track g.titulo) {
+          <div>
+            <p class="text-[#6a7282] text-[11px] font-bold uppercase tracking-wider mb-2">{{ g.titulo }}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              @for (t of g.claves; track t.clave) {
+                <div>
+                  <label class="text-[#364153] text-[12px] font-medium mb-1 block">{{ t.etiqueta }}</label>
+                  <input type="text" maxlength="60" [ngModel]="form().terminologia[t.clave]" (ngModelChange)="setTermino(t.clave, $event)" [name]="'term_' + t.clave"
+                    [placeholder]="defectos[t.clave]"
+                    class="w-full border border-[#d1d5dc] rounded-[10px] px-3 py-2 text-[14px] focus:outline-none focus:border-brand" />
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </section>
+
+      <!-- Módulos -->
+      <section class="bg-white border border-[#e5e7eb] rounded-[14px] shadow-sm p-6 flex flex-col gap-3">
+        <div class="flex items-center gap-2">
+          <lucide-angular [img]="ToggleIcon" class="size-5" color="var(--brand-primary)" [strokeWidth]="1.5" />
+          <h2 class="text-[#101828] text-[18px] font-bold">Módulos</h2>
+        </div>
+        @for (m of modulosInfo; track m.clave) {
+          <label class="flex items-start justify-between gap-4 border border-[#e5e7eb] rounded-[12px] p-4 cursor-pointer hover:bg-[#fafafa]">
+            <span>
+              <span class="text-[#101828] text-[14px] font-semibold block">{{ m.titulo }}</span>
+              <span class="text-[#6a7282] text-[12px] block mt-0.5">{{ m.descripcion }}</span>
+            </span>
+            <span class="relative inline-flex shrink-0 mt-0.5">
+              <input type="checkbox" class="sr-only peer" [ngModel]="form().modulos[m.clave]" (ngModelChange)="setModulo(m.clave, $event)" [name]="'mod_' + m.clave" />
+              <span class="w-10 h-6 rounded-full bg-[#d1d5dc] peer-checked:bg-brand transition-colors"></span>
+              <span class="absolute left-0.5 top-0.5 size-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4"></span>
+            </span>
+          </label>
+        }
+      </section>
+
+      <!-- Tipos de ítem -->
+      <section class="bg-white border border-[#e5e7eb] rounded-[14px] shadow-sm p-6 flex flex-col gap-3">
+        <div class="flex items-center gap-2">
+          <lucide-angular [img]="TagsIcon" class="size-5" color="var(--brand-primary)" [strokeWidth]="1.5" />
+          <h2 class="text-[#101828] text-[18px] font-bold">Tipos de {{ form().terminologia.item.toLowerCase() || 'ítem' }}</h2>
+        </div>
+        <p class="text-[#6a7282] text-[12px] -mt-1">Opciones del selector "Tipo" al detallar los {{ form().terminologia.items.toLowerCase() }} de una reserva.</p>
+        <div class="flex flex-wrap gap-2">
+          @for (t of form().tiposItem; track t; let i = $index) {
+            <span class="inline-flex items-center gap-1 bg-brand-50 border border-brand-200 text-brand-800 text-[13px] font-medium rounded-full pl-3 pr-1 py-1">
+              {{ t }}
+              <button type="button" (click)="quitarTipoItem(i)" title="Quitar"
+                class="size-5 flex items-center justify-center rounded-full hover:bg-brand-100 cursor-pointer">
+                <lucide-angular [img]="XIcon" class="size-3" color="currentColor" [strokeWidth]="2" />
+              </button>
+            </span>
+          } @empty {
+            <span class="text-[#9ca3af] text-[13px]">Sin tipos configurados.</span>
+          }
+        </div>
+        <div class="flex gap-2">
+          <input type="text" maxlength="100" [ngModel]="nuevoTipoItem()" (ngModelChange)="nuevoTipoItem.set($event)" name="nuevoTipoItem"
+            (keydown.enter)="$event.preventDefault(); agregarTipoItem()"
+            placeholder="Nuevo tipo..."
+            class="flex-1 border border-[#d1d5dc] rounded-[10px] px-3 py-2 text-[14px] focus:outline-none focus:border-brand" />
+          <button type="button" (click)="agregarTipoItem()"
+            class="flex items-center gap-1.5 border border-brand text-brand text-[13px] font-semibold rounded-[10px] px-3 hover:bg-brand-50 transition-colors cursor-pointer">
+            <lucide-angular [img]="PlusIcon" class="size-4" color="var(--brand-primary)" [strokeWidth]="2" />
+            Agregar
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Vista previa en vivo -->
+    <aside class="xl:sticky xl:top-6 self-start flex flex-col gap-3">
+      <p class="text-[#6a7282] text-[11px] font-bold uppercase tracking-wider">Vista previa</p>
+      <div class="rounded-[14px] overflow-hidden shadow-sm border border-[#e5e7eb]">
+        <div class="p-5 flex items-center gap-3"
+          [style.background]="'linear-gradient(to bottom, ' + form().colorSecundario + ', ' + form().colorSecundario + 'dd)'">
+          @if (form().logoUrl) {
+            <img [src]="form().logoUrl" alt="Logo" class="size-10 rounded-[10px] object-contain bg-white" />
+          } @else {
+            <div class="size-10 rounded-[10px] flex items-center justify-center" [style.background]="form().colorPrimario">
+              <lucide-angular [img]="iconoMarca()" class="size-6" color="white" [strokeWidth]="1.5" />
+            </div>
+          }
+          <div class="min-w-0">
+            <p class="text-white text-[16px] font-bold truncate">{{ form().nombreComercial || 'Nombre comercial' }}</p>
+            <p class="text-white/70 text-[12px] truncate">{{ form().eslogan || 'Eslogan' }}</p>
+          </div>
+        </div>
+        <div class="bg-white p-5 flex flex-col gap-3">
+          <div class="flex items-center gap-2 rounded-[10px] px-3 h-10 text-white text-[14px] font-medium" [style.background]="form().colorPrimario">
+            {{ form().terminologia.unidades || defectos.unidades }}
+          </div>
+          <p class="text-[#364153] text-[13px]">
+            Nueva {{ (form().terminologia.unidad || defectos.unidad).toLowerCase() }} ·
+            {{ form().terminologia.operadores || defectos.operadores }} ·
+            {{ form().terminologia.clientes || defectos.clientes }}
+          </p>
+          <div class="flex gap-2">
+            <button type="button" class="flex-1 rounded-[10px] h-9 text-white text-[13px] font-semibold" [style.background]="form().colorPrimario">Botón primario</button>
+            <span class="rounded-full px-3 h-9 flex items-center text-white text-[12px] font-semibold" [style.background]="form().colorAcento">Acento</span>
+          </div>
+          <p class="text-[#101828] text-[20px] font-bold">{{ ejemploMoneda() }}</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+@if (mensaje()) {
+  <app-mensaje-modal [tipo]="mensaje()!.tipo" [titulo]="mensaje()!.titulo" [mensaje]="mensaje()!.texto" (cerrar)="mensaje.set(null)" />
+}

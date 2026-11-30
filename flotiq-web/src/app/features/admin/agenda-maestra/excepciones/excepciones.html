@@ -1,0 +1,186 @@
+<div class="p-6">
+  <div class="flex items-start justify-between mb-4">
+    <div>
+      <h2 class="text-[#101828] text-[20px] font-bold">Gestión de Excepciones</h2>
+      <p class="text-[#4a5565] text-[14px] mt-0.5">Festivos, cierres temporales y eventos especiales</p>
+      <div class="mt-3">
+        <span class="inline-flex items-center gap-1.5 bg-[#fef2f2] text-[#c10007] text-[13px] font-medium border border-[#fca5a5] rounded-full px-3 py-1">
+          <lucide-angular [img]="AlertTriangleIcon" class="size-3.5" color="#c10007" [strokeWidth]="1.5" />
+          Alcance: Bloqueo Total (Staff y Clientes)
+        </span>
+      </div>
+    </div>
+    <button type="button" (click)="showNuevaExcepcion.set(true)"
+      class="flex items-center gap-1.5 bg-brand text-white text-[14px] font-semibold rounded-[10px] px-4 h-9 hover:bg-brand-hover transition-colors cursor-pointer shrink-0">
+      <lucide-angular [img]="PlusIcon" class="size-4" color="white" [strokeWidth]="1.5" />
+      Nueva Excepción
+    </button>
+  </div>
+
+  <!-- Filtros -->
+  <div class="flex flex-wrap gap-3 mb-4">
+    <div class="flex flex-col gap-1">
+      <label class="text-[#6a7282] text-[11px] font-semibold uppercase tracking-wider">Fecha Inicio</label>
+      <input type="date" [value]="filtroFechaInicio()"
+        (input)="setFiltroFechaInicio($any($event.target).value)"
+        class="h-9 border border-[#e5e7eb] rounded-[8px] px-3 text-[13px] text-[#101828] bg-white outline-none focus:border-brand focus:ring-1 focus:ring-brand transition" />
+    </div>
+    <div class="flex flex-col gap-1">
+      <label class="text-[#6a7282] text-[11px] font-semibold uppercase tracking-wider">Fecha Fin</label>
+      <input type="date" [value]="filtroFechaFin()"
+        (input)="setFiltroFechaFin($any($event.target).value)"
+        class="h-9 border border-[#e5e7eb] rounded-[8px] px-3 text-[13px] text-[#101828] bg-white outline-none focus:border-brand focus:ring-1 focus:ring-brand transition" />
+    </div>
+    <div class="flex flex-col gap-1 flex-1 min-w-[220px]">
+      <label class="text-[#6a7282] text-[11px] font-semibold uppercase tracking-wider">Motivo</label>
+      <div class="relative">
+        <lucide-angular [img]="SearchIcon" class="size-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" color="#9ca3af" [strokeWidth]="1.5" />
+        <input type="text" [value]="filtroMotivo()"
+          (input)="setFiltroMotivo($any($event.target).value)"
+          placeholder="Feriado, Mantenimiento, Bloqueo..."
+          class="w-full h-9 border border-[#e5e7eb] rounded-[8px] pl-9 pr-3 text-[13px] text-[#101828] bg-white outline-none focus:border-brand focus:ring-1 focus:ring-brand transition" />
+      </div>
+    </div>
+  </div>
+
+  <div class="border border-[#e5e7eb] rounded-[10px] overflow-hidden">
+    <!-- Header -->
+    <div class="grid grid-cols-[2fr_1.5fr_2fr_auto] bg-[#f9fafb] border-b border-[#e5e7eb] px-5 py-2.5 gap-4">
+      <span class="text-[#6a7282] text-[12px] font-bold uppercase tracking-wider">FECHA</span>
+      <span class="text-[#6a7282] text-[12px] font-bold uppercase tracking-wider">MOTIVO / ALCANCE</span>
+      <span class="text-[#6a7282] text-[12px] font-bold uppercase tracking-wider">DESCRIPCIÓN</span>
+      <span class="text-[#6a7282] text-[12px] font-bold uppercase tracking-wider text-right">ACCIONES</span>
+    </div>
+
+    @if (cargando()) {
+      <div class="flex items-center justify-center gap-2 py-12 text-[#6a7282]">
+        <lucide-angular [img]="LoaderIcon" class="size-5 animate-spin" color="var(--brand-primary)" [strokeWidth]="1.5" />
+        <span class="text-[14px]">Cargando excepciones...</span>
+      </div>
+    } @else if (excepciones().length === 0) {
+      <div class="flex items-center justify-center py-12 text-[#9ca3af] text-[14px]">
+        No hay excepciones registradas con los filtros aplicados.
+      </div>
+    }
+
+    @for (exc of excepciones(); track exc.id) {
+      <div class="grid grid-cols-[2fr_1.5fr_2fr_auto] items-center px-5 py-4 border-b border-[#e5e7eb] last:border-0 hover:bg-[#fafafa] transition-colors gap-4">
+
+        <!-- Fecha -->
+        <div>
+          <p class="text-[#101828] text-[14px] font-semibold capitalize">{{ exc.fechaFormatLarga ?? exc.fechaFormatCorta }}</p>
+          @if (exc.alcance !== 'Día Completo') {
+            <p class="text-[#6a7282] text-[12px] mt-0.5">{{ exc.tiempoInicio }} - {{ exc.tiempoFinal }}</p>
+          }
+        </div>
+
+        <!-- Tipo / Alcance -->
+        <div class="flex flex-col gap-1.5">
+          <span class="text-[12px] font-semibold rounded-full px-3 py-1 text-center border"
+            [class]="motivoBadgeClass(exc.motivo)">
+            {{ exc.motivo }}
+          </span>
+          <span class="text-[#6a7282] text-[12px]">{{ exc.alcance }}</span>
+        </div>
+
+        <!-- Motivo / Descripción -->
+        <span class="text-[#4a5565] text-[13px]">{{ exc.descripcionMotivo }}</span>
+
+        <!-- Acciones -->
+        <div class="flex items-center justify-end gap-1">
+          <button type="button" (click)="onEditar(exc)" [disabled]="desactivandoId() === exc.id"
+            class="size-8 flex items-center justify-center rounded-lg hover:bg-brand-50 transition-colors cursor-pointer disabled:opacity-40">
+            <lucide-angular [img]="PencilIcon" class="size-4" color="var(--brand-primary)" [strokeWidth]="1.5" />
+          </button>
+          <button type="button" (click)="onDesactivar(exc)" [disabled]="desactivandoId() === exc.id"
+            class="size-8 flex items-center justify-center rounded-lg hover:bg-[#fef2f2] transition-colors cursor-pointer disabled:opacity-40">
+            @if (desactivandoId() === exc.id) {
+              <lucide-angular [img]="LoaderIcon" class="size-4 animate-spin" color="#dc2626" [strokeWidth]="1.5" />
+            } @else {
+              <lucide-angular [img]="TrashIcon" class="size-4" color="#dc2626" [strokeWidth]="1.5" />
+            }
+          </button>
+        </div>
+
+      </div>
+    }
+  </div>
+
+  <!-- Paginación -->
+  @if (totalPaginas() > 1) {
+    <div class="flex items-center justify-between mt-4 px-1 pt-4 border-t border-[#e5e7eb]">
+      <span class="text-[#6a7282] text-[13px]">{{ infoRango() }}</span>
+      <div class="flex items-center gap-1">
+        <button type="button" (click)="cambiarPagina(paginaActual() - 1)" [disabled]="paginaActual() <= 1"
+          class="size-8 flex items-center justify-center rounded-[8px] border border-[#e5e7eb] hover:bg-[#f3f4f6] disabled:opacity-40 transition-colors cursor-pointer">
+          <lucide-angular [img]="ChevronLeftIcon" class="size-4" color="#364153" [strokeWidth]="1.5" />
+        </button>
+        @for (p of paginas(); track p; let i = $index) {
+          @if (i > 0 && p - paginas()[i - 1] > 1) {
+            <span class="text-[#9ca3af] text-[13px] px-1 select-none">...</span>
+          }
+          <button type="button" (click)="cambiarPagina(p)"
+            class="size-8 flex items-center justify-center rounded-[8px] text-[13px] font-semibold border transition-colors cursor-pointer"
+            [class.bg-brand]="paginaActual() === p"
+            [class.text-white]="paginaActual() === p"
+            [class.border-brand]="paginaActual() === p"
+            [class.border-[#e5e7eb]]="paginaActual() !== p"
+            [class.text-[#364153]]="paginaActual() !== p">
+            {{ p }}
+          </button>
+        }
+        <button type="button" (click)="cambiarPagina(paginaActual() + 1)" [disabled]="paginaActual() >= totalPaginas()"
+          class="size-8 flex items-center justify-center rounded-[8px] border border-[#e5e7eb] hover:bg-[#f3f4f6] disabled:opacity-40 transition-colors cursor-pointer">
+          <lucide-angular [img]="ChevronRightIcon" class="size-4" color="#364153" [strokeWidth]="1.5" />
+        </button>
+      </div>
+    </div>
+  }
+</div>
+
+@if (showNuevaExcepcion()) {
+  <app-nueva-excepcion
+    [guardando]="guardando()"
+    [errorModal]="errorNueva()"
+    (guardar)="onGuardarNueva($event)"
+    (cerrar)="showNuevaExcepcion.set(false); errorNueva.set(null)" />
+}
+
+@if (showEditarExcepcion() && excepcionEditando()) {
+  <app-editar-excepcion
+    [excepcion]="excepcionEditando()!"
+    [guardando]="guardando()"
+    [errorModal]="errorEditar()"
+    (guardar)="onGuardarEdicion($event)"
+    (cerrar)="showEditarExcepcion.set(false); errorEditar.set(null)" />
+}
+
+@if (showExito()) {
+  <app-exito-modal
+    [titulo]="tituloExito()"
+    [mensaje]="mensajeExito()"
+    etiqueta="EXCEPCIÓN N°"
+    [detalle]="detalleExito()"
+    labelCerrar="Aceptar"
+    (cerrar)="onCerrarExito()" />
+}
+
+@if (showConfirmDesactivar() && excepcionEnConfirmacion()) {
+  <app-mensaje-modal
+    tipo="advertencia"
+    titulo="Desactivar excepción"
+    [mensaje]="'¿Está seguro de que desea desactivar la excepción del ' + (excepcionEnConfirmacion()!.fechaFormatLarga ?? excepcionEnConfirmacion()!.fechaFormatCorta) + '?\nEsta acción no se puede deshacer.'"
+    [confirmable]="true"
+    labelCancelar="Cancelar"
+    labelConfirmar="Sí, desactivar"
+    (cerrar)="showConfirmDesactivar.set(false); excepcionEnConfirmacion.set(null)"
+    (confirmar)="onConfirmarDesactivar()" />
+}
+
+@if (errorEstado()) {
+  <app-mensaje-modal
+    [tipo]="errorEstado()!.tipo"
+    [titulo]="errorEstado()!.titulo"
+    [mensaje]="errorEstado()!.mensaje"
+    (cerrar)="errorEstado.set(null)" />
+}

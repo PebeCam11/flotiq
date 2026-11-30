@@ -1,0 +1,250 @@
+<div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-[560px] overflow-hidden">
+    <!-- Blue header -->
+    <div class="bg-brand px-6 py-5 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <lucide-angular [img]="UsersIcon" class="size-5" color="white" [strokeWidth]="1.5" />
+        <div>
+          <h2 class="text-white text-[20px] font-bold">Nuevo {{ 'cliente' | term:'lower' }}</h2>
+          <p class="text-brand-200 text-[13px]">Registro de Acceso</p>
+        </div>
+      </div>
+      <button type="button" (click)="cerrar.emit()" [disabled]="guardando()"
+        class="size-8 flex items-center justify-center rounded-lg hover:bg-[rgba(255,255,255,0.2)] transition-colors cursor-pointer disabled:opacity-50">
+        <lucide-angular [img]="XIcon" class="size-5" color="white" [strokeWidth]="1.5" />
+      </button>
+    </div>
+
+    @if (errorMsg()) {
+      <div class="px-6 pt-4">
+        <app-error-banner [mensaje]="errorMsg()" />
+      </div>
+    }
+
+    <div class="p-6 flex flex-col gap-5 max-h-[70vh] overflow-y-auto">
+
+      <!-- DATOS DE CONTACTO -->
+      <div>
+        <p class="text-[#6a7282] text-[11px] font-bold uppercase tracking-wider mb-3">Datos de Contacto</p>
+        <div class="flex flex-col gap-3">
+
+          <!-- Empresa -->
+          <div>
+            <div class="flex justify-between items-center mb-1.5">
+              <label class="text-[#364153] text-[13px] font-medium">Razón Social *</label>
+              <span class="text-[11px]"
+                [class.text-[#e7000b]]="empresa().length > 100"
+                [class.text-[#e17100]]="empresa().length > 80 && empresa().length <= 100"
+                [class.text-[#9ca3af]]="empresa().length <= 80">
+                {{ empresa().length }}/100
+              </span>
+            </div>
+            <input type="text" [ngModel]="empresa()" (ngModelChange)="empresa.set($event)" name="empresa"
+              placeholder="Ej: Transportes XYZ S.A." maxlength="100"
+              class="w-full border rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none transition-colors"
+              [class.border-[#e7000b]]="errores().empresa"
+              [class.focus:border-[#e7000b]]="errores().empresa"
+              [class.border-[#d1d5dc]]="!errores().empresa"
+              [class.focus:border-brand]="!errores().empresa" />
+            @if (errores().empresa) {
+              <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().empresa }}</p>
+            }
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+            <!-- Contacto -->
+            <div>
+              <div class="flex justify-between items-center mb-1.5">
+                <label class="text-[#364153] text-[13px] font-medium">Contacto *</label>
+                <span class="text-[11px]"
+                  [class.text-[#e7000b]]="contacto().length > 100"
+                  [class.text-[#e17100]]="contacto().length > 80 && contacto().length <= 100"
+                  [class.text-[#9ca3af]]="contacto().length <= 80">
+                  {{ contacto().length }}/100
+                </span>
+              </div>
+              <input type="text" [ngModel]="contacto()" (ngModelChange)="contacto.set($event)" name="contacto"
+                placeholder="Nombre del contacto" maxlength="100"
+                class="w-full border rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none transition-colors"
+                [class.border-[#e7000b]]="errores().contacto"
+                [class.focus:border-[#e7000b]]="errores().contacto"
+                [class.border-[#d1d5dc]]="!errores().contacto"
+                [class.focus:border-brand]="!errores().contacto" />
+              @if (errores().contacto) {
+                <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().contacto }}</p>
+              }
+            </div>
+
+            <!-- Teléfono -->
+            <div>
+              <div class="flex justify-between items-center mb-1.5">
+                <label class="text-[#364153] text-[13px] font-medium">Teléfono *</label>
+                <span class="text-[11px]"
+                  [class.text-[#e7000b]]="telefono().length > 20"
+                  [class.text-[#e17100]]="telefono().length > 16 && telefono().length <= 20"
+                  [class.text-[#9ca3af]]="telefono().length <= 16">
+                  {{ telefono().length }}/20
+                </span>
+              </div>
+              <input type="tel" [ngModel]="telefono()" (ngModelChange)="telefono.set($event)" name="telefono"
+                placeholder="+51 999 999 999" maxlength="20"
+                class="w-full border rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none transition-colors"
+                [class.border-[#e7000b]]="errores().telefono"
+                [class.focus:border-[#e7000b]]="errores().telefono"
+                [class.border-[#d1d5dc]]="!errores().telefono"
+                [class.focus:border-brand]="!errores().telefono" />
+              @if (errores().telefono) {
+                <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().telefono }}</p>
+              }
+            </div>
+
+          </div>
+
+          <!-- Correo -->
+          <div>
+            <div class="flex justify-between items-center mb-1.5">
+              <label class="text-[#364153] text-[13px] font-medium">Correo Electrónico *</label>
+              <span class="text-[11px]"
+                [class.text-[#e7000b]]="correo().length > 100"
+                [class.text-[#e17100]]="correo().length > 80 && correo().length <= 100"
+                [class.text-[#9ca3af]]="correo().length <= 80">
+                {{ correo().length }}/100
+              </span>
+            </div>
+            <input type="email" [ngModel]="correo()" (ngModelChange)="correo.set($event)" name="correo"
+              placeholder="correo@empresa.com" maxlength="100"
+              class="w-full border rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none transition-colors"
+              [class.border-[#e7000b]]="errores().correo"
+              [class.focus:border-[#e7000b]]="errores().correo"
+              [class.border-[#d1d5dc]]="!errores().correo"
+              [class.focus:border-brand]="!errores().correo" />
+            @if (errores().correo) {
+              <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().correo }}</p>
+            }
+          </div>
+
+        </div>
+      </div>
+
+      <!-- CREDENCIALES DE ACCESO -->
+      <div class="bg-[#fffbeb] border border-[#ffd230] rounded-[12px] p-4">
+        <p class="text-[#bb4d00] text-[11px] font-bold uppercase tracking-wider mb-1">Credenciales de Acceso</p>
+        <p class="text-[#e17100] text-[12px] mb-3">Cada usuario debe contar con un alias y correo único e irrepetible</p>
+        <div class="flex flex-col gap-3">
+
+          <!-- Login ID -->
+          <div>
+            <div class="flex justify-between items-center mb-1.5">
+              <label class="text-[#364153] text-[13px] font-medium">Alias *</label>
+              <span class="text-[11px]"
+                [class.text-[#e7000b]]="loginId().length > 10"
+                [class.text-[#e17100]]="loginId().length >= 8 && loginId().length <= 10"
+                [class.text-[#9ca3af]]="loginId().length < 8">
+                {{ loginId().length }}/10
+              </span>
+            </div>
+            <input type="text" [ngModel]="loginId()" (ngModelChange)="loginId.set($event)" name="loginId"
+              placeholder="Ej: TXYZ" maxlength="10"
+              class="w-full border rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none bg-white transition-colors"
+              [class.border-[#e7000b]]="errores().loginId"
+              [class.focus:border-[#e7000b]]="errores().loginId"
+              [class.border-[#d1d5dc]]="!errores().loginId"
+              [class.focus:border-brand]="!errores().loginId" />
+            @if (errores().loginId) {
+              <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().loginId }}</p>
+            }
+          </div>
+
+          <!-- Contraseña -->
+          <div>
+            <div class="flex justify-between items-center mb-1.5">
+              <label class="text-[#364153] text-[13px] font-medium">Contraseña *</label>
+              <span class="text-[11px]"
+                [class.text-[#e7000b]]="password().length > 20"
+                [class.text-[#e17100]]="password().length >= 16 && password().length <= 20"
+                [class.text-[#9ca3af]]="password().length < 16">
+                {{ password().length }}/20
+              </span>
+            </div>
+            <div class="flex gap-2">
+              <input type="text" [ngModel]="password()" (ngModelChange)="password.set($event)" name="password"
+                placeholder="Mín. 8 caracteres" maxlength="20"
+                class="flex-1 border rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none transition-colors"
+                [class.border-[#e7000b]]="errores().password"
+                [class.focus:border-[#e7000b]]="errores().password"
+                [class.border-[#d1d5dc]]="!errores().password"
+                [class.focus:border-brand]="!errores().password" />
+              <button type="button" (click)="generarPassword()"
+                class="flex items-center gap-1.5 bg-[#e17100] text-white text-[13px] font-semibold rounded-[10px] px-3 h-10 hover:bg-[#bb4d00] transition-colors cursor-pointer shrink-0">
+                <lucide-angular [img]="RefreshCwIcon" class="size-4" color="white" [strokeWidth]="1.5" />
+                Generar
+              </button>
+            </div>
+            @if (errores().password) {
+              <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().password }}</p>
+            }
+          </div>
+
+        </div>
+      </div>
+
+      <!-- TARIFARIO PERSONALIZADO -->
+      <div class="bg-[#f0fdf4] border border-[#7bf1a8] rounded-[12px] p-4">
+        <p class="text-[#008236] text-[11px] font-bold uppercase tracking-wider mb-1">Tarifario Personalizado</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+          <!-- Tarifa Base -->
+          <div>
+            <label class="text-[#364153] text-[13px] font-medium mb-1.5 block">Tarifa base ({{ empresaCfg.moneda() }})</label>
+            <input type="number" [ngModel]="tarifaBase()" (ngModelChange)="tarifaBase.set(+$event)" name="tarifaBase"
+              min="0" step="0.01" placeholder="0.00"
+              class="w-full border rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none transition-colors"
+              [class.border-[#e7000b]]="errores().tarifaBase"
+              [class.border-[#d1d5dc]]="!errores().tarifaBase"
+              [class.focus:border-brand]="!errores().tarifaBase" />
+            @if (errores().tarifaBase) {
+              <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().tarifaBase }}</p>
+            }
+          </div>
+
+          <!-- Tarifa KM -->
+          <div>
+            <label class="text-[#364153] text-[13px] font-medium mb-1.5 block">Tarifa por km ({{ empresaCfg.moneda() }})</label>
+            <input type="number" [ngModel]="tarifaKm()" (ngModelChange)="tarifaKm.set(+$event)" name="tarifaKm"
+              min="0" step="0.01" placeholder="0.00"
+              class="w-full border rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none transition-colors"
+              [class.border-[#e7000b]]="errores().tarifaKm"
+              [class.border-[#d1d5dc]]="!errores().tarifaKm"
+              [class.focus:border-brand]="!errores().tarifaKm" />
+            @if (errores().tarifaKm) {
+              <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().tarifaKm }}</p>
+            }
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <div class="px-6 py-4 border-t border-[#e5e7eb] flex gap-3">
+      <button type="button" (click)="cerrar.emit()" [disabled]="guardando()"
+        class="flex-1 border border-[#d1d5dc] text-[#364153] text-[14px] font-medium rounded-[10px] h-10 hover:bg-[#f9fafb] disabled:opacity-50 transition-colors cursor-pointer">
+        Cancelar
+      </button>
+      <button type="button" (click)="onGuardar()" [disabled]="guardando()"
+        class="flex-1 bg-brand hover:bg-brand-hover disabled:opacity-50 disabled:cursor-not-allowed text-white text-[14px] font-semibold rounded-[10px] h-10 transition-colors cursor-pointer">
+        @if (guardando()) { Creando... } @else { Guardar Cliente }
+      </button>
+    </div>
+  </div>
+</div>
+
+@if (showExito()) {
+  <app-exito-modal
+    titulo="¡Cliente Creado!"
+    mensaje="El cliente y sus credenciales de acceso fueron registrados exitosamente."
+    etiqueta="ID CLIENTE"
+    [detalle]="idNuevoFormato"
+    labelCerrar="Aceptar"
+    (cerrar)="guardar.emit()" />
+}

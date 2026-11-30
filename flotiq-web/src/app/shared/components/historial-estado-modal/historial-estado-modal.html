@@ -1,0 +1,69 @@
+<div class="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" (click)="cerrar.emit()">
+  <div class="bg-white rounded-[16px] shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden"
+    (click)="$event.stopPropagation()">
+
+    <!-- Header -->
+    <div class="flex items-center justify-between px-5 py-4 bg-brand-50 border-b border-brand-200 shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="size-9 rounded-[10px] flex items-center justify-center bg-brand-100 border border-brand-200 shrink-0">
+          <lucide-angular [img]="HistoryIcon" class="size-5" color="var(--brand-primary)" [strokeWidth]="1.5" />
+        </div>
+        <div class="min-w-0">
+          <p class="text-[#101828] text-[15px] font-bold">{{ titulo() }}</p>
+          <p class="text-[#6a7282] text-[13px] truncate">{{ nombre() }}</p>
+        </div>
+      </div>
+      <button type="button" (click)="cerrar.emit()" aria-label="Cerrar"
+        class="size-7 rounded-[6px] flex items-center justify-center hover:bg-[#f3f4f6] transition-colors cursor-pointer">
+        <lucide-angular [img]="XIcon" class="size-4" color="#6a7282" [strokeWidth]="1.5" />
+      </button>
+    </div>
+
+    <!-- Body -->
+    <div class="px-5 py-5 overflow-y-auto">
+      @if (cargando()) {
+        <p class="text-center text-[#6a7282] text-[14px] py-6">Cargando historial...</p>
+      } @else if (error()) {
+        <p class="text-center text-[#b91c1c] text-[14px] py-6">{{ error() }}</p>
+      } @else if (items().length === 0) {
+        <p class="text-center text-[#6a7282] text-[14px] py-6">Sin movimientos registrados.</p>
+      } @else {
+        <ol class="relative border-l-2 border-[#e5e7eb] ml-3">
+          @for (h of items(); track h.id + '-' + h.fecha) {
+            <li class="ml-6 pb-5 last:pb-0">
+              <span class="absolute -left-[13px] size-6 rounded-full flex items-center justify-center ring-4 ring-white"
+                [class.bg-[#dcfce7]]="!h.esRegistro && h.estado === 'ACTIVO'"
+                [class.bg-[#fee2e2]]="h.estado === 'INACTIVO'"
+                [class.bg-brand-100]="h.esRegistro">
+                @if (h.esRegistro) {
+                  <lucide-angular [img]="UserPlusIcon" class="size-3.5" color="var(--brand-primary)" [strokeWidth]="2" />
+                } @else if (h.estado === 'ACTIVO') {
+                  <lucide-angular [img]="PowerIcon" class="size-3.5" color="#008236" [strokeWidth]="2" />
+                } @else {
+                  <lucide-angular [img]="PowerOffIcon" class="size-3.5" color="#b91c1c" [strokeWidth]="2" />
+                }
+              </span>
+              <div class="flex flex-wrap items-baseline gap-x-2">
+                <p class="text-[14px] font-semibold"
+                  [class.text-[#008236]]="!h.esRegistro && h.estado === 'ACTIVO'"
+                  [class.text-[#b91c1c]]="h.estado === 'INACTIVO'"
+                  [class.text-[#101828]]="h.esRegistro">
+                  {{ h.esRegistro ? 'Registrado' : (h.estado === 'ACTIVO' ? 'Activado' : 'Desactivado') }}
+                </p>
+                <p class="text-[12px] text-[#6a7282]">
+                  {{ formatear(h.fecha) }} · {{ h.usuario }}
+                </p>
+              </div>
+              @if (!h.esRegistro) {
+                <p class="mt-1 text-[13px] text-[#364153]">
+                  <span class="text-[#6a7282]">Motivo: </span>
+                  @if (h.motivo) { {{ h.motivo }} } @else { <span class="italic text-[#9ca3af]">Sin especificar</span> }
+                </p>
+              }
+            </li>
+          }
+        </ol>
+      }
+    </div>
+  </div>
+</div>

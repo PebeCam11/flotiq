@@ -1,0 +1,64 @@
+/* Estilos globales de FLOTIQ web */
+
+@import "tailwindcss";
+
+/* Valores por defecto de la marca: EmpresaService los sobrescribe con la configuración de la empresa. */
+:root {
+  --brand-primary: #0b5fff;
+  --brand-primary-hover: #0a50d9;
+  --brand-secondary: #0f172a;
+  --brand-accent: #14b8a6;
+  /* Texto sobre el color primario / secundario (configurable; por defecto, el de mejor contraste). */
+  --brand-on-primary: #ffffff;
+  --brand-on-secondary: #ffffff;
+}
+
+/* lucide-angular copia las clases del host al <svg> interno; si el host está posicionado
+   (p. ej. "absolute left-3 -translate-y-1/2" en los buscadores) el svg se desplazaba otra vez. */
+/* Texto e íconos blancos sobre el color primario usan el color de texto configurado
+   (Personalización → Colores → Texto sobre primario). Sin capa: gana a las utilidades de Tailwind. */
+.bg-brand.text-white,
+.bg-brand .text-white,
+.hover\:bg-brand:hover.text-white,
+.bg-brand-gradient.text-white,
+.bg-brand-gradient .text-white {
+  color: var(--brand-on-primary);
+}
+.bg-brand :is(svg[stroke="white"], svg[stroke="#fff"], svg[stroke="#ffffff"], svg[stroke="#FFFFFF"]),
+.bg-brand-gradient :is(svg[stroke="white"], svg[stroke="#fff"], svg[stroke="#ffffff"], svg[stroke="#FFFFFF"]) {
+  stroke: var(--brand-on-primary);
+}
+
+lucide-angular.absolute > svg,
+lucide-angular.fixed > svg {
+  position: static !important;
+  inset: auto !important;
+  translate: none !important;
+  margin: 0 !important;
+}
+
+/* Tokens de Tailwind enlazados a las variables de marca: bg-brand, text-brand, hover:bg-brand-hover, etc. */
+@theme inline {
+  --color-brand: var(--brand-primary);
+  --color-brand-hover: var(--brand-primary-hover);
+  --color-brand-dark: var(--brand-secondary);
+  --color-brand-accent: var(--brand-accent);
+  --color-on-brand: var(--brand-on-primary);
+  --color-on-brand-dark: var(--brand-on-secondary);
+  --color-brand-50: color-mix(in srgb, var(--brand-primary) 7%, white);
+  --color-brand-100: color-mix(in srgb, var(--brand-primary) 15%, white);
+  --color-brand-200: color-mix(in srgb, var(--brand-primary) 28%, white);
+  --color-brand-300: color-mix(in srgb, var(--brand-primary) 50%, white);
+  --color-brand-800: color-mix(in srgb, var(--brand-primary) 70%, black);
+  --color-brand-900: color-mix(in srgb, var(--brand-primary) 55%, black);
+}
+
+/* Fondo de las barras laterales (color secundario de la marca). */
+.bg-brand-sidebar {
+  background: linear-gradient(to bottom, var(--brand-secondary), color-mix(in srgb, var(--brand-secondary) 85%, white));
+}
+
+/* Degradado de logos y cabeceras (color primario de la marca). */
+.bg-brand-gradient {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--brand-primary) 80%, white) 0%, var(--brand-primary) 100%);
+}

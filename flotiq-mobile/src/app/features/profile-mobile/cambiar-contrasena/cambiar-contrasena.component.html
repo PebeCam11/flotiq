@@ -1,0 +1,102 @@
+<div class="cc-modal" (pointerdown)="onFondoDown($event)" (click)="onFondoClick($event)">
+  <div class="cc-sheet" role="dialog" aria-modal="true" aria-labelledby="cc-titulo">
+    <div class="cc-grabber"></div>
+
+    <div class="cc-head">
+      <div class="cc-ico"><i class="bi bi-key" aria-hidden="true"></i></div>
+      <div class="cc-title">
+        <h3 id="cc-titulo">Cambiar contraseña</h3>
+        <p>Actualiza la contraseña de tu cuenta</p>
+      </div>
+      <button type="button" class="cc-close" (click)="cerrar.emit()" aria-label="Cerrar">
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <div class="cc-body">
+      @if (exito()) {
+        <div class="cc-success">
+          <div class="cc-success-ico"><i class="bi bi-check-circle-fill" aria-hidden="true"></i></div>
+          <div class="cc-success-title">{{ exito() }}</div>
+          <div class="cc-success-sub">Usa la nueva contraseña la próxima vez que inicies sesión.</div>
+          <button type="button" class="cc-btn" (click)="cerrar.emit()">Aceptar</button>
+        </div>
+      } @else {
+        <form (ngSubmit)="guardar()" novalidate>
+          <!-- Actual -->
+          <label class="cc-label" for="cc-actual">Contraseña actual</label>
+          <div class="cc-input-wrap" [class.is-invalid]="intentado() && errorActual()">
+            <i class="bi bi-lock cc-input-icon" aria-hidden="true"></i>
+            <input id="cc-actual" name="actual" class="cc-input" autocomplete="current-password"
+              [type]="verActual() ? 'text' : 'password'"
+              [ngModel]="actual()" (ngModelChange)="actual.set($event)" />
+            <button type="button" class="cc-toggle" (click)="verActual.set(!verActual())"
+              [attr.aria-label]="verActual() ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+              <i class="bi" [class.bi-eye]="!verActual()" [class.bi-eye-slash]="verActual()" aria-hidden="true"></i>
+            </button>
+          </div>
+          @if (intentado() && errorActual()) {
+            <div class="cc-error">{{ errorActual() }}</div>
+          }
+
+          <!-- Nueva -->
+          <label class="cc-label" for="cc-nueva">Nueva contraseña</label>
+          <div class="cc-input-wrap" [class.is-invalid]="intentado() && errorNueva()">
+            <i class="bi bi-shield-lock cc-input-icon" aria-hidden="true"></i>
+            <input id="cc-nueva" name="nueva" class="cc-input" autocomplete="new-password" maxlength="100"
+              [type]="verNueva() ? 'text' : 'password'"
+              [ngModel]="nueva()" (ngModelChange)="nueva.set($event)" />
+            <button type="button" class="cc-toggle" (click)="verNueva.set(!verNueva())"
+              [attr.aria-label]="verNueva() ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+              <i class="bi" [class.bi-eye]="!verNueva()" [class.bi-eye-slash]="verNueva()" aria-hidden="true"></i>
+            </button>
+          </div>
+          <ul class="cc-rules">
+            @for (r of reglas(); track r.texto) {
+              <li [class.ok]="r.ok">
+                <i class="bi" [class.bi-check-circle-fill]="r.ok" [class.bi-circle]="!r.ok" aria-hidden="true"></i>
+                {{ r.texto }}
+              </li>
+            }
+          </ul>
+          @if (intentado() && errorNueva()) {
+            <div class="cc-error">{{ errorNueva() }}</div>
+          }
+
+          <!-- Confirmar -->
+          <label class="cc-label" for="cc-confirmar">Confirmar nueva contraseña</label>
+          <div class="cc-input-wrap" [class.is-invalid]="intentado() && errorConfirmar()">
+            <i class="bi bi-shield-check cc-input-icon" aria-hidden="true"></i>
+            <input id="cc-confirmar" name="confirmar" class="cc-input" autocomplete="new-password" maxlength="100"
+              [type]="verConfirmar() ? 'text' : 'password'"
+              [ngModel]="confirmar()" (ngModelChange)="confirmar.set($event)" />
+            <button type="button" class="cc-toggle" (click)="verConfirmar.set(!verConfirmar())"
+              [attr.aria-label]="verConfirmar() ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+              <i class="bi" [class.bi-eye]="!verConfirmar()" [class.bi-eye-slash]="verConfirmar()" aria-hidden="true"></i>
+            </button>
+          </div>
+          @if (intentado() && errorConfirmar()) {
+            <div class="cc-error">{{ errorConfirmar() }}</div>
+          }
+
+          @if (error()) {
+            <div class="cc-alert">
+              <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+              <span>{{ error() }}</span>
+            </div>
+          }
+
+          <button type="submit" class="cc-btn" [disabled]="guardando()">
+            @if (guardando()) {
+              <span class="cc-spinner" aria-hidden="true"></span>
+              Guardando...
+            } @else {
+              <i class="bi bi-check2-circle" aria-hidden="true"></i>
+              Cambiar contraseña
+            }
+          </button>
+        </form>
+      }
+    </div>
+  </div>
+</div>

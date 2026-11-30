@@ -1,0 +1,251 @@
+<div class="bg-white border border-[#e5e7eb] rounded-[14px] shadow-sm p-6 flex flex-col gap-5">
+
+  <!-- Section header -->
+  <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex items-center gap-3">
+      <div class="size-7 bg-brand rounded-full flex items-center justify-center shrink-0">
+        <span class="text-white text-[12px] font-bold">2</span>
+      </div>
+      <div>
+        <h2 class="text-[#101828] text-[18px] font-bold">{{ 'cliente' | term }} y ruta</h2>
+        <p class="text-[#6a7282] text-[13px]">Seleccione el {{ 'cliente' | term:'lower' }} y defina la ruta del {{ 'servicio' | term:'lower' }}</p>
+      </div>
+    </div>
+    <span class="text-[#6a7282] text-[12px] font-medium shrink-0">Paso 2 de {{ totalPasos() }}</span>
+  </div>
+
+  <!-- Cliente selector (solo ADMINISTRADOR) -->
+  @if (!modoCliente()) {
+    <div>
+      <label class="flex items-center gap-1.5 text-[#364153] text-[13px] font-semibold mb-1.5">
+        <lucide-angular [img]="Building2Icon" class="size-4" color="#364153" [strokeWidth]="1.5" />
+        Seleccionar {{ 'cliente' | term }} *
+      </label>
+      <select [ngModel]="clienteId()" (ngModelChange)="clienteIdChange.emit(+$event)" name="clienteId"
+        class="w-full border rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none bg-white cursor-pointer"
+        [class.border-[#e7000b]]="errores().clienteId"
+        [class.border-[#d1d5dc]]="!errores().clienteId"
+        [class.focus:border-brand]="!errores().clienteId">
+        <option [ngValue]="0">Seleccionar {{ 'cliente' | term:'lower' }}...</option>
+        @for (c of clientes(); track c.id) {
+          @if (c.estado === 'ACTIVO') {
+            <option [ngValue]="c.id">{{ c.id }} - {{ c.empresa }}</option>
+          }
+        }
+      </select>
+      @if (errores().clienteId) {
+        <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().clienteId }}</p>
+      }
+      @if (clienteSeleccionado()) {
+        <div class="mt-2 bg-brand-50 border border-brand-200 rounded-[10px] px-4 py-2.5 flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-1.5">
+            <lucide-angular [img]="Building2Icon" class="size-3.5" color="var(--brand-primary)" [strokeWidth]="1.5" />
+            <span class="text-[#364153] text-[13px]">Empresa: <strong class="text-[#101828]">{{ clienteSeleccionado()!.empresa }}</strong></span>
+          </div>
+          <div class="w-px h-4 bg-brand-200"></div>
+          @if (clienteTienePersonalizada() && tarifaGlobal()) {
+            <div class="flex items-center gap-2">
+              <lucide-angular [img]="DollarSignIcon" class="size-3.5" color="var(--brand-primary)" [strokeWidth]="1.5" />
+              <span class="text-[#364153] text-[13px]">Tarifa:</span>
+              <button
+                (click)="seleccionarTarifa('personalizada')"
+                [class]="tarifaEfectiva()?.tipo === 'personalizada'
+                  ? 'px-2.5 py-1 rounded-[7px] text-[12px] font-semibold bg-brand text-white border border-brand transition-colors'
+                  : 'px-2.5 py-1 rounded-[7px] text-[12px] font-semibold bg-white text-[#364153] border border-[#d1d5dc] hover:border-brand transition-colors'">
+                Personalizada
+              </button>
+              <button
+                (click)="seleccionarTarifa('global')"
+                [class]="tarifaEfectiva()?.tipo === 'global'
+                  ? 'px-2.5 py-1 rounded-[7px] text-[12px] font-semibold bg-brand text-white border border-brand transition-colors'
+                  : 'px-2.5 py-1 rounded-[7px] text-[12px] font-semibold bg-white text-[#364153] border border-[#d1d5dc] hover:border-brand transition-colors'">
+                Global
+              </button>
+              @if (tarifaEfectiva()) {
+                <span class="text-[#364153] text-[13px]">
+                  = <strong class="text-brand">Base: {{ tarifaEfectiva()!.tarifaBase | moneda }}@if (empresa.modulo('tarifaPorKm')) { / Km: {{ tarifaEfectiva()!.tarifaKm | moneda }} }</strong>
+                </span>
+              }
+            </div>
+          } @else if (tarifaEfectiva()) {
+            <span class="text-[#364153] text-[13px]">
+              Tarifa <span class="font-semibold text-[#6a7282]">({{ tarifaEfectiva()!.tipo }})</span>
+              = <strong class="text-brand">Base: {{ tarifaEfectiva()!.tarifaBase | moneda }}@if (empresa.modulo('tarifaPorKm')) { / Km: {{ tarifaEfectiva()!.tarifaKm | moneda }} }</strong>
+            </span>
+          } @else {
+            <span class="text-[#6a7282] text-[13px] italic">Cargando tarifa...</span>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Origen / Destino -->
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div>
+      <label class="flex items-center gap-1.5 text-[#364153] text-[13px] font-semibold mb-1.5">
+        <lucide-angular [img]="MapPinIcon" class="size-4" color="#00a63e" [strokeWidth]="1.5" />
+        {{ 'origen' | term }} *
+      </label>
+      <input #origenInput type="text" [ngModel]="origen()" 
+        (ngModelChange)="origenSeleccionado = false; origenChange.emit($event)" name="origen"
+        placeholder="Buscar dirección..."
+        class="w-full border rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none"
+        [class.border-[#e7000b]]="errores().origen"
+        [class.focus:border-[#e7000b]]="errores().origen"
+        [class.border-[#d1d5dc]]="!errores().origen"
+        [class.focus:border-brand]="!errores().origen" />
+      @if (errores().origen) {
+        <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().origen }}</p>
+      }
+    </div>
+    <div>
+      <label class="flex items-center gap-1.5 text-[#364153] text-[13px] font-semibold mb-1.5">
+        <lucide-angular [img]="NavigationIcon" class="size-4" color="#e7000b" [strokeWidth]="1.5" />
+        {{ 'destino' | term }} *
+      </label>
+      <input #destinoInput type="text" [ngModel]="destino()" 
+        (ngModelChange)="destinoSeleccionado = false; destinoChange.emit($event)" name="destino"
+        placeholder="Buscar dirección..."
+        class="w-full border rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none"
+        [class.border-[#e7000b]]="errores().destino"
+        [class.focus:border-[#e7000b]]="errores().destino"
+        [class.border-[#d1d5dc]]="!errores().destino"
+        [class.focus:border-brand]="!errores().destino" />
+      @if (errores().destino) {
+        <p class="text-[#e7000b] text-[11px] mt-1">{{ errores().destino }}</p>
+      }
+    </div>
+  </div>
+
+  <!-- Mapa + Cards row -->
+  <div class="flex flex-col gap-3">
+
+    @if (cargando()) {
+      <p class="text-center text-[#6a7282] text-[13px]">Calculando ruta...</p>
+    }
+
+    @if (error()) {
+      <p class="text-[#e7000b] text-[12px] text-center">{{ error() }}</p>
+    }
+
+    <div class="flex flex-col gap-4 lg:grid lg:grid-cols-12 lg:items-start">
+
+      <!-- Mapa (8/12) -->
+      <div class="lg:col-span-8">
+        <p class="flex items-center gap-1.5 text-[#364153] text-[13px] font-semibold mb-1.5">
+          <lucide-angular [img]="NavigationIcon" class="size-4" color="var(--brand-primary)" [strokeWidth]="1.5" />
+          Visualización de Ruta
+        </p>
+        @if (errorMapa()) {
+          <p class="text-[#b45309] text-[12px] mb-1.5">{{ errorMapa() }}</p>
+        }
+        <div #mapContainer class="rounded-[12px] border border-[#e5e7eb] overflow-hidden h-[220px] sm:h-[280px] lg:h-[320px]"></div>
+      </div>
+
+      <!-- Cards (4/12) -->
+      <div class="lg:col-span-4 flex flex-row flex-wrap lg:flex-col gap-3 pt-0 lg:pt-[26px]">
+
+        @if (ruta()) {
+
+          <!-- Distancia -->
+          <div class="rounded-[12px] border border-brand-300 px-4 py-4 flex flex-col gap-1"
+            style="background: linear-gradient(160deg, color-mix(in srgb, var(--brand-primary) 7%, white) 0%, color-mix(in srgb, var(--brand-primary) 15%, white) 100%)">
+            <div class="flex items-center gap-1.5 mb-0.5">
+              <lucide-angular [img]="NavigationIcon" class="size-4" color="var(--brand-primary)" [strokeWidth]="1.5" />
+              <span class="text-brand-hover text-[12px] font-semibold">Distancia Total</span>
+            </div>
+            <p class="text-brand-900 text-[24px] font-bold leading-none">{{ ruta()!.distanciaTexto }}</p>
+          </div>
+
+          <!-- Tiempo -->
+          <div class="rounded-[12px] border border-[#7bf1a8] px-4 py-4 flex flex-col gap-1"
+            style="background: linear-gradient(160deg, #f0fdf4 0%, #dcfce7 100%)">
+            <div class="flex items-center gap-1.5 mb-0.5">
+              <lucide-angular [img]="ClockIcon" class="size-4" color="#008236" [strokeWidth]="1.5" />
+              <span class="text-[#008236] text-[12px] font-semibold">Tiempo Estimado</span>
+            </div>
+            <p class="text-[#0d542b] text-[24px] font-bold leading-none">{{ ruta()!.tiempoTexto }}</p>
+          </div>
+
+          <!-- Costo -->
+          <div class="rounded-[12px] border border-[#dab2ff] px-4 py-4 flex flex-col gap-1"
+            style="background: linear-gradient(160deg, #faf5ff 0%, #f3e8ff 100%)">
+            <div class="flex items-center gap-1.5 mb-0.5">
+              <lucide-angular [img]="DollarSignIcon" class="size-4" color="#8200db" [strokeWidth]="1.5" />
+              <span class="text-[#8200db] text-[12px] font-semibold">Costo Estimado</span>
+            </div>
+            @if (costoEstimado() !== null) {
+              <p class="text-[#59168b] text-[24px] font-bold leading-none">
+                {{ costoEstimado() | moneda }}
+              </p>
+            } @else {
+              <p class="text-[#59168b] text-[13px] font-medium leading-relaxed">
+                Seleccione un {{ 'cliente' | term:'lower' }} para visualizar el costo estimado.
+              </p>
+            }
+            <p class="text-[#8200db] text-[11px]">{{ empresa.moneda() }}</p>
+          </div>
+
+        } @else {
+
+          <div class="flex items-center justify-center rounded-[12px] border border-dashed border-[#d1d5dc] bg-[#f9fafb] h-[220px] sm:h-[280px] lg:h-[320px]">
+            <p class="text-[#9ca3af] text-[13px] text-center px-4 leading-relaxed">
+              Ingrese {{ 'origen' | term:'lower' }} y {{ 'destino' | term:'lower' }}<br>para ver las métricas de ruta
+            </p>
+          </div>
+
+        }
+
+      </div>
+
+    </div>
+
+    <!-- Bloque Operativo Banner -->
+    @if (ruta()) {
+      <div class="rounded-[12px] border border-[#4f39f6] px-5 py-4 flex items-center justify-between gap-4"
+        style="background: linear-gradient(135deg, #4f39f6 0%, #9810fa 100%)">
+        <div class="flex items-center gap-3">
+          <div class="size-10 bg-white/20 rounded-[10px] flex items-center justify-center shrink-0">
+            <lucide-angular [img]="ClockIcon" class="size-5" color="white" [strokeWidth]="1.5" />
+          </div>
+          <div>
+            <p class="text-[#c6d2ff] text-[12px] font-semibold">Capacidad Operativa Requerida</p>
+            <p class="text-white text-[22px] font-bold leading-none">
+              {{ bloquesOperativos()!.calculo }} Bloque{{ bloquesOperativos()!.calculo > 1 ? 's' : '' }} Operativo{{ bloquesOperativos()!.calculo > 1 ? 's' : '' }}
+            </p>
+            <p class="text-[#c6d2ff] text-[12px] mt-0.5">
+              Tiempo Google Maps ({{ ruta()!.tiempoMin }} min) + Margen de maniobra ({{ bloquesOperativos()!.maniobra }} min) = {{ ruta()!.tiempoMin + bloquesOperativos()!.maniobra }} min
+            </p>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          @for (i of bloquesArray(); track i) {
+            <div class="size-9 bg-white/25 border border-white/40 rounded-[8px] flex items-center justify-center">
+              <span class="text-white text-[14px] font-bold">{{ i + 1 }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+  </div>
+
+  <!-- Navigation -->
+  <div class="flex gap-3 pt-4 border-t border-[#e5e7eb]">
+    <button type="button" (click)="anterior.emit()"
+      class="flex-1 border border-[#d1d5dc] text-[#364153] text-[14px] font-medium rounded-[10px] h-11 hover:bg-[#f9fafb] transition-colors cursor-pointer">
+      Anterior
+    </button>
+    <div class="flex-1 flex flex-col gap-1">
+      @if (errores().ruta) {
+        <p class="text-[#e7000b] text-[11px] text-center">{{ errores().ruta }}</p>
+      }
+      <button type="button" (click)="onSiguiente()"
+        class="w-full bg-brand hover:bg-brand-hover text-white text-[14px] font-semibold rounded-[10px] h-11 transition-colors cursor-pointer">
+        Siguiente
+      </button>
+    </div>
+  </div>
+
+</div>

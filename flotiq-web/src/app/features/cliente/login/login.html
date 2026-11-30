@@ -1,0 +1,132 @@
+@if (loading()) {
+  <div class="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4"
+    style="background: linear-gradient(150deg, var(--brand-secondary) 0%, color-mix(in srgb, var(--brand-primary) 55%, black) 50%, var(--brand-secondary) 100%)">
+    <div class="size-14 border-4 border-white/20 border-t-white rounded-full animate-spin"></div>
+    <p class="text-white text-[16px] font-medium">Cargando...</p>
+  </div>
+}
+
+<div
+  class="min-h-screen flex items-center justify-center"
+  style="background: linear-gradient(150deg, var(--brand-secondary) 0%, color-mix(in srgb, var(--brand-primary) 55%, black) 50%, var(--brand-secondary) 100%)"
+>
+  <div class="flex flex-col items-center gap-6 w-full max-w-[448px] px-4">
+
+    <!-- Card -->
+    <div class="bg-white w-full rounded-2xl shadow-2xl px-5 py-6 sm:px-8 sm:py-8">
+
+      <!-- Logo + Title -->
+      <div class="flex flex-col items-center gap-0 mb-8">
+        @if (empresa.logoUrl()) {
+          <img [src]="empresa.logoUrl()" [alt]="empresa.nombreComercial()" class="h-16 max-w-[200px] object-contain mb-5" />
+        } @else {
+          <div class="bg-brand rounded-2xl size-16 flex items-center justify-center mb-5">
+            <lucide-angular [img]="UserIcon" class="size-8" color="white" [strokeWidth]="2" />
+          </div>
+        }
+        <h1 class="text-[30px] font-bold text-[#101828] leading-9 text-center">{{ empresa.nombreComercial() }}</h1>
+        <p class="text-[16px] text-[#4a5565] leading-6 text-center mt-1">
+          {{ empresa.eslogan() || ('Portal de ' + ('clientes' | term:'lower')) }}
+        </p>
+      </div>
+
+      <!-- Form -->
+      <form (ngSubmit)="onSubmit()" class="flex flex-col gap-5">
+
+        <!-- Alias del cliente -->
+        <div class="relative">
+          <div class="absolute left-3 top-1/2 -translate-y-1/2">
+            <lucide-angular [img]="UserIcon" class="size-5" color="#9ca3af" [strokeWidth]="2" />
+          </div>
+          <input
+            type="text"
+            [placeholder]="'Alias de ' + ('cliente' | term:'lower')"
+            [ngModel]="clientId()"
+            (ngModelChange)="clientId.set($event)"
+            name="clientId"
+            class="w-full border border-[#d1d5dc] rounded-[10px] h-[50px] pl-11 pr-4 text-base text-[#101828] placeholder-[rgba(10,10,10,0.5)] focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand"
+          />
+        </div>
+
+        <!-- Contraseña -->
+        <div class="relative">
+          <div class="absolute left-3 top-1/2 -translate-y-1/2">
+            <lucide-angular [img]="LockIcon" class="size-5" color="#9ca3af" [strokeWidth]="2" />
+          </div>
+          <input
+            type="password"
+            placeholder="Contraseña"
+            [ngModel]="password()"
+            (ngModelChange)="password.set($event)"
+            name="password"
+            class="w-full border border-[#d1d5dc] rounded-[10px] h-[50px] pl-11 pr-4 text-base text-[#101828] placeholder-[rgba(10,10,10,0.5)] focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand"
+          />
+        </div>
+
+        <!-- Recordarme -->
+        <div class="flex items-center gap-2">
+          <input
+            type="checkbox"
+            id="remember"
+            [ngModel]="rememberMe()"
+            (ngModelChange)="rememberMe.set($event)"
+            name="rememberMe"
+            class="size-4 rounded border-[#d1d5dc] accent-brand"
+          />
+          <label for="remember" class="text-[16px] font-medium text-[#4a5565] cursor-pointer">
+            Recordarme
+          </label>
+        </div>
+
+        <!-- Hint -->
+        <p class="text-[12px] text-[#6a7282] text-center leading-4">
+          ¿Problemas con tu contraseña?
+          <span class="font-medium text-[#364153]">Contacte con el administrador</span>
+        </p>
+
+        <!-- Error -->
+        @if (error()) {
+          <p class="text-sm text-red-600 text-center -mt-2">{{ error() }}</p>
+        }
+
+        <!-- Submit -->
+        <button
+          type="submit"
+          [disabled]="loading()"
+          class="bg-brand h-[52px] rounded-[10px] text-white text-[18px] font-medium text-center w-full hover:bg-brand-hover transition-colors disabled:opacity-70 cursor-pointer"
+        >
+          {{ loading() ? 'Ingresando...' : 'Iniciar Sesión' }}
+        </button>
+
+      </form>
+
+      <!-- Demo credentials -->
+      <!-- <div class="mt-6 bg-brand-50 border border-brand-200 rounded-[10px] px-4 py-4">
+        <p class="text-[14px] font-medium text-brand-800 mb-2">Credenciales de acceso:</p>
+        <p class="text-[14px] text-brand-hover">
+          <span class="font-medium">ID Cliente:</span>
+          <span class="font-normal"> CLI-2024-001</span>
+        </p>
+        <p class="text-[14px] text-brand-hover">
+          <span class="font-medium">Alias:</span>
+          <span class="font-normal"> empresa_demo</span>
+        </p>
+        <p class="text-[12px] text-brand mt-1">
+          * Proporcionados por el administrador del sistema
+        </p>
+      </div> -->
+
+      <!-- Admin link -->
+      <div class="mt-5 border-t border-[#e5e7eb] pt-4 text-center">
+        <a routerLink="/admin/login" class="text-[12px] text-[#99a1af] hover:text-brand transition-colors cursor-pointer">Acceso Administrativo →</a>
+      </div>
+
+    </div>
+
+    <!-- Footer -->
+    <p class="text-[14px] text-[#90a1b9] text-center">
+      © {{ anio }} {{ empresa.nombreComercial() }}
+    </p>
+
+  </div>
+</div>

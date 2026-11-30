@@ -1,0 +1,100 @@
+<div class="profile-page">
+  <!-- HEADER AZUL (recto) -->
+  <header class="profile-header">
+    <div class="kicker">{{ 'Perfil del ' + ('operador' | term) | uppercase }}</div>
+    <h1 class="name">{{ nombreCompleto }}</h1>
+    <div class="id">ID: {{ idLabel }}</div>
+  </header>
+
+  <main class="content">
+    <!-- STATS -->
+    <section class="stats-card">
+      <div class="stats-icon">
+        <i class="bi bi-award" aria-hidden="true"></i>
+      </div>
+
+      <div class="stats-body">
+        <div class="stats-number">{{ user?.serviciosCompletados ?? 0 }}</div>
+        <div class="stats-label">{{ 'servicios' | term }} completados</div>
+      </div>
+    </section>
+
+    <!-- DATOS DEL OPERADOR -->
+    <section class="card">
+      <div class="card-head">
+        <span class="card-title">{{ 'Datos del ' + ('operador' | term) | uppercase }}</span>
+      </div>
+
+      <div class="list">
+        <div class="row">
+          <div class="row-ico neutral"><i class="bi bi-hash"></i></div>
+          <div class="row-label">ID</div>
+          <div class="row-value link">{{ idLabel }}</div>
+        </div>
+
+        <div class="row">
+          <div class="row-ico blue"><i class="bi bi-person"></i></div>
+          <div class="row-label">Alias</div>
+          <div class="row-value">{{ user?.username }}</div>
+        </div>
+
+        <div class="row">
+          <div class="row-ico blue"><i class="bi bi-person-badge"></i></div>
+          <div class="row-label">Nombre completo</div>
+          <div class="row-value">{{ nombreCompleto }}</div>
+        </div>
+
+        <div class="row">
+          <div class="row-ico green"><i class="bi bi-telephone"></i></div>
+          <div class="row-label">Teléfono</div>
+          <div class="row-value">{{ user?.phone ?? '—' }}</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LICENCIA -->
+    <section class="card">
+      <div class="card-head head-row">
+        <span class="card-title">{{ 'licencia' | term | uppercase }}</span>
+
+        <span class="chip" [class.ok]="isLicenciaVigente" [class.error]="!isLicenciaVigente">
+          <i class="bi" [class.bi-shield-check]="isLicenciaVigente" [class.bi-shield-exclamation]="!isLicenciaVigente" aria-hidden="true"></i>
+          {{ isLicenciaVigente ? 'Vigente' : 'Vencida' }}
+        </span>
+      </div>
+
+      <div class="list">
+        <div class="row">
+          <div class="row-ico blue"><i class="bi bi-credit-card-2-front"></i></div>
+          <div class="row-label">Número</div>
+          <div class="row-value link">{{ user?.nroLicencia ?? '—' }}</div>
+        </div>
+
+        <div class="row">
+          <div class="row-ico neutral"><i class="bi bi-calendar-event"></i></div>
+          <div class="row-label">Vencimiento</div>
+          <div class="row-value">{{ fecVenLicFormateada }}</div>
+        </div>
+      </div>
+    </section>
+
+    <button type="button" class="btn-password" (click)="cambiarContrasenaAbierto.set(true)">
+      <i class="bi bi-key" aria-hidden="true"></i>
+      Cambiar contraseña
+    </button>
+
+    <button class="btn-logout" (click)="cerrarSesion()">
+      <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+      Cerrar Sesión
+    </button>
+
+    <footer class="footer">
+      <div class="footer-main">{{ nombreComercial }} · {{ 'operador' | term }}</div>
+      <div class="footer-sub">© {{ anioActual }} · Todos los derechos reservados</div>
+    </footer>
+  </main>
+
+  @if (cambiarContrasenaAbierto()) {
+    <app-cambiar-contrasena (cerrar)="cambiarContrasenaAbierto.set(false)" />
+  }
+</div>

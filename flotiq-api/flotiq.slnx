@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Flotiq.API/Flotiq.API.csproj" />
+  <Project Path="Flotiq.Application/Flotiq.Application.csproj" />
+  <Project Path="Flotiq.Domain/Flotiq.Domain.csproj" />
+  <Project Path="Flotiq.Infrastructure/Flotiq.Infrastructure.csproj" />
+</Solution>

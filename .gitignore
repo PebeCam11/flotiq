@@ -1,0 +1,35 @@
+# Secretos locales
+**/appsettings.Development.json
+**/appsettings.*.local.json
+.env*
+
+# .NET
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+
+# Node / Angular
+**/node_modules/
+**/dist/
+**/.angular/
+**/coverage/
+
+# Android / Capacitor
+**/android/.gradle/
+**/android/**/build/
+**/android/app/src/main/assets/public/
+**/android/local.properties
+**/google-services.json
+*.keystore
+*.jks
+
+# Datos y logs
+*.bak
+logs/
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
